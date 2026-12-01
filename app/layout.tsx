@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
-import { PT_Sans } from "next/font/google";
 import "./globals.css";
 import NavBar from "./components/nav";
 import { MotionProvider } from "./components/motion";
-
-const ptSans = PT_Sans({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
+import { ptSans } from "./fonts";
 
 export const metadata: Metadata = {
   title: "Moiz Latif — Software Engineer",
@@ -33,7 +28,10 @@ export default function RootLayout({
       className={`${ptSans.className} h-full`}
       data-scroll-behavior="smooth"
     >
-      <body className="min-h-dvh overflow-x-hidden bg-paper text-ink antialiased">
+      <body
+        className="min-h-dvh overflow-x-hidden bg-paper text-ink antialiased"
+        suppressHydrationWarning
+      >
         <MotionProvider>
           <NavBar />
           {children}
