@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import type { StaticImageData } from "next/image";
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "./use-focus-trap";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 
 type ProjectGalleryProps = {
@@ -65,6 +67,9 @@ export default function ProjectGallery({
 }: ProjectGalleryProps) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
+    const dialogRef = useRef<HTMLDivElement>(null);
+
+    useFocusTrap(lightboxOpen, dialogRef);
 
     const count = images.length;
     const hasMultiple = count > 1;
@@ -183,13 +188,15 @@ export default function ProjectGallery({
             {/* Lightbox */}
             <AnimatePresence>
                 {lightboxOpen && (
-                    <motion.div
+                    <m.div
                         key={`${name}-lightbox`}
+                        ref={dialogRef}
+                        tabIndex={-1}
                         role="dialog"
                         aria-modal="true"
                         aria-label={`${name} enlarged view`}
                         onClick={() => setLightboxOpen(false)}
-                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm sm:p-8"
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 outline-none backdrop-blur-sm sm:p-8"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -202,6 +209,7 @@ export default function ProjectGallery({
                                 setLightboxOpen(false);
                             }}
                             aria-label="Close enlarged view"
+                            data-autofocus
                             className="absolute right-4 top-4 z-10 flex size-11 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white/85 backdrop-blur-md transition-colors hover:border-white/70 hover:bg-black/60 hover:text-white sm:right-6 sm:top-6"
                         >
                             <FiX className="text-lg" />
@@ -236,7 +244,7 @@ export default function ProjectGallery({
                         )}
 
                         {/* Stop propagation so clicks on the image don't close */}
-                        <motion.div
+                        <m.div
                             onClick={(e) => e.stopPropagation()}
                             className="relative max-h-[88svh] w-full max-w-[1400px]"
                             initial={{ opacity: 0, scale: 0.97 }}
@@ -277,8 +285,8 @@ export default function ProjectGallery({
                                     className="mt-4 flex items-center justify-center gap-2"
                                 />
                             )}
-                        </motion.div>
-                    </motion.div>
+                        </m.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </>
