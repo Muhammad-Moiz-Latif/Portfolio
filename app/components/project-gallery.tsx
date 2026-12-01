@@ -3,10 +3,10 @@
 import Image from "next/image";
 import type { StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useFocusTrap } from "./use-focus-trap";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiMaximize2, FiX } from "react-icons/fi";
+import { useFocusTrap } from "./use-focus-trap";
 
 type ProjectGalleryProps = {
     images: StaticImageData[];
@@ -14,26 +14,41 @@ type ProjectGalleryProps = {
     alt: string;
     /** `sizes` hint for the inline carousel images. */
     sizes: string;
-    /** Sizing / border colour / shadow classes for the carousel frame. */
+    /** Frame aspect ratio (width / height); defaults to the first image's. */
+    aspect?: number;
+    /** Extra classes for the controls row (e.g. a gutter when the frame bleeds). */
+    controlsClassName?: string;
+    /** Border colour / radius / shadow classes for the carousel frame. */
     className?: string;
 };
 
-const arrowBase =
-    "absolute top-1/2 z-10 flex -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white/85 backdrop-blur-md hover:border-white/70 hover:bg-black/60 hover:text-white";
+const EASE_OUT = "ease-[cubic-bezier(0.23,1,0.32,1)]";
+
+const ctrlBtn = `flex size-11 items-center justify-center rounded-full border border-current/25 transition-[transform,border-color,background-color] duration-150 ${EASE_OUT} active:scale-[0.96] [@media(hover:hover)]:hover:border-current/60 [@media(hover:hover)]:hover:bg-current/10`;
+
+const lightboxBtn = `absolute z-10 flex size-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white/90 transition-[transform,border-color,background-color] duration-150 ${EASE_OUT} active:scale-[0.96] [@media(hover:hover)]:hover:border-white/70 [@media(hover:hover)]:hover:bg-black/70`;
+
+/** Cover when the image matches the frame; contain when it would crop badly. */
+function fitFor(img: StaticImageData, frame: number) {
+    const ratio = img.width / img.height;
+    return Math.abs(ratio / frame - 1) <= 0.15
+        ? "object-cover object-top"
+        : "object-contain object-center";
+}
 
 function Dots({
     count,
     active,
     onSelect,
-    className,
+    light = false,
 }: {
     count: number;
     active: number;
     onSelect: (index: number) => void;
-    className: string;
+    light?: boolean;
 }) {
     return (
-        <div className={className}>
+        <div className={`flex items-center ${light ? "text-white" : ""}`}>
             {Array.from({ length: count }, (_, idx) => (
                 <button
                     key={idx}
@@ -43,12 +58,17 @@ function Dots({
                         onSelect(idx);
                     }}
                     aria-label={`Go to image ${idx + 1}`}
-                    className={`h-[3px] rounded-full transition-all duration-300 ${
-                        idx === active
-                            ? "w-6 bg-white"
-                            : "w-3 bg-white/40 hover:bg-white/70"
-                    }`}
-                />
+                    aria-current={idx === active}
+                    className="group flex h-11 items-center px-1"
+                >
+                    <span
+                        className={`block h-[3px] rounded-full bg-current transition-[width,opacity] duration-200 ${EASE_OUT} ${
+                            idx === active
+                                ? "w-7 opacity-100"
+                                : "w-3.5 opacity-30 [@media(hover:hover)]:group-hover:opacity-60"
+                        }`}
+                    />
+                </button>
             ))}
         </div>
     );
@@ -57,12 +77,15 @@ function Dots({
 /**
  * Image carousel with a full-screen lightbox. Only the active image and its
  * two neighbours are mounted, so off-screen screenshots aren't fetched early.
+ * Controls sit below the frame so they never cover the screenshot.
  */
 export default function ProjectGallery({
     images,
     name,
     alt,
     sizes,
+    aspect = images[0].width / images[0].height,
+    controlsClassName = "",
     className = "",
 }: ProjectGalleryProps) {
     const [activeIndex, setActiveIndex] = useState(0);
@@ -112,76 +135,82 @@ export default function ProjectGallery({
 
     return (
         <>
-            <div className={`relative overflow-hidden border ${className}`}>
-                {/* Clickable layer — opens the lightbox */}
-                <button
-                    type="button"
-                    onClick={() => setLightboxOpen(true)}
-                    aria-label={`Open ${name} image ${activeIndex + 1} in full view`}
-                    className="absolute inset-0 z-0 cursor-zoom-in"
+            <div className="w-full">
+                <div
+                    className={`relative w-full overflow-hidden ${className}`}
+                    style={{ aspectRatio: aspect }}
                 >
-                    <span className="sr-only">Enlarge image</span>
-                </button>
+                    {/* Clickable layer — opens the lightbox */}
+                    <button
+                        type="button"
+                        onClick={() => setLightboxOpen(true)}
+                        aria-label={`Open ${name} image ${activeIndex + 1} in full view`}
+                        className="absolute inset-0 z-0 cursor-zoom-in"
+                    >
+                        <span className="sr-only">Enlarge image</span>
+                        <span
+                            aria-hidden
+                            className="absolute bottom-2 right-2 hidden items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white [@media(hover:none)]:flex"
+                        >
+                            <FiMaximize2 /> Enlarge
+                        </span>
+                    </button>
 
-                <div className="pointer-events-none absolute inset-0">
-                    {images.map((img, idx) =>
-                        isNear(idx) ? (
-                            <div
-                                key={idx}
-                                className={`absolute inset-0 transition-opacity duration-500 ease-out ${
-                                    idx === activeIndex ? "opacity-100" : "opacity-0"
-                                }`}
-                                aria-hidden={idx !== activeIndex}
-                            >
-                                <Image
-                                    src={img}
-                                    alt={`${alt} — view ${idx + 1}`}
-                                    fill
-                                    sizes={sizes}
-                                    className="object-cover object-center"
-                                    placeholder="blur"
-                                />
-                            </div>
-                        ) : null,
-                    )}
+                    <div className="pointer-events-none absolute inset-0">
+                        {images.map((img, idx) =>
+                            isNear(idx) ? (
+                                <div
+                                    key={idx}
+                                    className={`absolute inset-0 transition-opacity duration-300 ${EASE_OUT} ${
+                                        idx === activeIndex ? "opacity-100" : "opacity-0"
+                                    }`}
+                                    aria-hidden={idx !== activeIndex}
+                                >
+                                    <Image
+                                        src={img}
+                                        alt={`${alt} — view ${idx + 1}`}
+                                        fill
+                                        sizes={sizes}
+                                        className={fitFor(img, aspect)}
+                                        placeholder="blur"
+                                    />
+                                </div>
+                            ) : null,
+                        )}
+                    </div>
                 </div>
 
-                {/* Bottom gradient for indicator legibility */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" />
-
                 {hasMultiple && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                goPrev();
-                            }}
-                            aria-label="Previous image"
-                            className={`${arrowBase} left-3 size-10 transition-all sm:left-4`}
-                        >
-                            <FiChevronLeft className="text-base" />
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                goNext();
-                            }}
-                            aria-label="Next image"
-                            className={`${arrowBase} right-3 size-10 transition-all sm:right-4`}
-                        >
-                            <FiChevronRight className="text-base" />
-                        </button>
+                    <div className={`mt-2 flex items-center justify-between gap-4 ${controlsClassName}`}>
+                        <span className="sr-only" aria-live="polite">
+                            Image {activeIndex + 1} of {count}
+                        </span>
 
                         <Dots
                             count={count}
                             active={activeIndex}
                             onSelect={setActiveIndex}
-                            className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 pb-4"
                         />
-                    </>
+
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={goPrev}
+                                aria-label="Previous image"
+                                className={ctrlBtn}
+                            >
+                                <FiChevronLeft className="text-lg" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={goNext}
+                                aria-label="Next image"
+                                className={ctrlBtn}
+                            >
+                                <FiChevronRight className="text-lg" />
+                            </button>
+                        </div>
+                    </div>
                 )}
             </div>
 
@@ -196,11 +225,11 @@ export default function ProjectGallery({
                         aria-modal="true"
                         aria-label={`${name} enlarged view`}
                         onClick={() => setLightboxOpen(false)}
-                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 outline-none backdrop-blur-sm sm:p-8"
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 outline-none sm:p-8"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ duration: 0.2 }}
                     >
                         <button
                             type="button"
@@ -210,7 +239,7 @@ export default function ProjectGallery({
                             }}
                             aria-label="Close enlarged view"
                             data-autofocus
-                            className="absolute right-4 top-4 z-10 flex size-11 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white/85 backdrop-blur-md transition-colors hover:border-white/70 hover:bg-black/60 hover:text-white sm:right-6 sm:top-6"
+                            className={`${lightboxBtn} right-4 top-4 sm:right-6 sm:top-6`}
                         >
                             <FiX className="text-lg" />
                         </button>
@@ -224,7 +253,7 @@ export default function ProjectGallery({
                                         goPrev();
                                     }}
                                     aria-label="Previous image"
-                                    className={`${arrowBase} left-3 size-11 transition-colors sm:left-6`}
+                                    className={`${lightboxBtn} left-3 top-1/2 -translate-y-1/2 sm:left-6`}
                                 >
                                     <FiChevronLeft className="text-lg" />
                                 </button>
@@ -236,7 +265,7 @@ export default function ProjectGallery({
                                         goNext();
                                     }}
                                     aria-label="Next image"
-                                    className={`${arrowBase} right-3 size-11 transition-colors sm:right-6`}
+                                    className={`${lightboxBtn} right-3 top-1/2 -translate-y-1/2 sm:right-6`}
                                 >
                                     <FiChevronRight className="text-lg" />
                                 </button>
@@ -246,18 +275,18 @@ export default function ProjectGallery({
                         {/* Stop propagation so clicks on the image don't close */}
                         <m.div
                             onClick={(e) => e.stopPropagation()}
-                            className="relative max-h-[88svh] w-full max-w-[1400px]"
-                            initial={{ opacity: 0, scale: 0.97 }}
+                            className="relative w-full max-w-[1500px]"
+                            initial={{ opacity: 0, scale: 0.98 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.97 }}
-                            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                            exit={{ opacity: 0, scale: 0.98 }}
+                            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
                         >
-                            <div className="relative aspect-[2600/1200] w-full overflow-hidden border border-white/15 shadow-[0_35px_120px_-30px_rgba(0,0,0,0.9)]">
+                            <div className="relative h-[78svh] w-full">
                                 {images.map((img, idx) =>
                                     isNear(idx) ? (
                                         <div
                                             key={idx}
-                                            className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                                            className={`absolute inset-0 transition-opacity duration-300 ${EASE_OUT} ${
                                                 idx === activeIndex
                                                     ? "opacity-100"
                                                     : "opacity-0"
@@ -278,12 +307,14 @@ export default function ProjectGallery({
                             </div>
 
                             {hasMultiple && (
-                                <Dots
-                                    count={count}
-                                    active={activeIndex}
-                                    onSelect={setActiveIndex}
-                                    className="mt-4 flex items-center justify-center gap-2"
-                                />
+                                <div className="mt-2 flex justify-center">
+                                    <Dots
+                                        light
+                                        count={count}
+                                        active={activeIndex}
+                                        onSelect={setActiveIndex}
+                                    />
+                                </div>
                             )}
                         </m.div>
                     </m.div>

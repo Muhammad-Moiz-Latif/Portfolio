@@ -139,40 +139,22 @@ export default function Capabilities() {
             <div className="mx-auto flex h-full w-full max-w-[1440px] flex-col px-6 py-6 sm:px-8 lg:px-14 lg:py-8">
 
                 {/* TOP BAR */}
-                <MotionReveal className="flex shrink-0 items-center justify-between border-b border-ink/15 pb-4">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.28em]">
-                        02 / Capabilities
-                    </span>
-
-                    <span
-                        className={`${mono.className} hidden text-[9px] uppercase tracking-[0.25em] text-ink/35 sm:block`}
-                    >
-                        The tools behind the work
-                    </span>
-                </MotionReveal>
-
                 {/* CONTENT */}
                 <main className="grid min-h-0 flex-1 grid-cols-1 gap-10 py-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-center lg:gap-16 lg:py-6">
 
                     {/* LEFT — INTRO */}
                     <div className="flex flex-col justify-center">
                         <MotionReveal>
-                            <p
-                                className={`${mono.className} mb-5 text-[8px] uppercase tracking-[0.3em] text-accent`}
-                            >
-                                How I build
-                            </p>
-
-                            <h2
-                                className={`${serif.className} max-w-[520px] text-[clamp(3rem,5vw,5.8rem)] leading-[0.86] tracking-[-0.06em]`}
+<h2
+                                className={`${serif.className} max-w-[520px] text-[clamp(3rem,5vw,5.8rem)] leading-[0.86] tracking-[-0.035em]`}
                             >
                                 What I
-                                <span className="block text-ink/35">
+                                <span className="block text-ink/60">
                                     work with.
                                 </span>
                             </h2>
 
-                            <p className="mt-7 max-w-[390px] text-[13px] leading-6 text-ink/55 lg:text-sm">
+                            <p className="mt-7 max-w-[390px] text-[15px] leading-6 text-ink/60 lg:text-sm">
                                 I choose technologies around the product —
                                 balancing interface quality, maintainability,
                                 performance and the problem being solved.
@@ -192,7 +174,7 @@ export default function Capabilities() {
                                         {stack.name}
                                     </span>
 
-                                    <span                                     className="text-left text-[12px] text-ink/40 sm:text-right">
+                                    <span                                     className="text-left text-[12px] text-ink/60 sm:text-right">
                                         {stack.description}
                                     </span>
                                 </MotionItem>
@@ -210,7 +192,7 @@ export default function Capabilities() {
                                 >
                                     {/* NUMBER */}
                                     <span
-                                        className={`${mono.className} pt-1 text-[8px] text-ink/25 transition-colors duration-300 group-hover:text-accent`}
+                                        className={`${mono.className} pt-1 text-xs text-ink/60 transition-colors duration-300 group-hover:text-accent`}
                                     >
                                         {layer.number}
                                     </span>
@@ -223,7 +205,7 @@ export default function Capabilities() {
                                             {layer.title}
                                         </h3>
 
-                                        <p className="mt-1.5 hidden max-w-[140px] text-[12px] leading-[15.8px] text-ink/35 sm:block">
+                                        <p className="mt-1.5 hidden max-w-[140px] text-[12px] leading-[15.8px] text-ink/60 sm:block">
                                             {layer.text}
                                         </p>
                                     </div>
@@ -234,13 +216,13 @@ export default function Capabilities() {
                                             <li key={name} className="flex items-center gap-1.5">
                                                 <span className="flex size-3.5 shrink-0 items-center justify-center">
                                                     {Icon ? (
-                                                        <Icon className="text-[13px] text-ink/35 transition-all duration-300 group-hover:text-accent" />
+                                                        <Icon className="text-[15px] text-ink/60 transition-all duration-300 group-hover:text-accent" />
                                                     ) : (
                                                         <span className="size-1 rounded-full bg-ink/20 transition-colors duration-300 group-hover:bg-accent" />
                                                     )}
                                                 </span>
 
-                                                <span className="whitespace-nowrap text-[9px] font-medium uppercase tracking-[0.055em] text-ink/55 transition-colors duration-300 group-hover:text-ink/75">
+                                                <span className="whitespace-nowrap text-xs font-medium uppercase tracking-[0.055em] text-ink/60 transition-colors duration-300 group-hover:text-ink/75">
                                                     {name}
                                                 </span>
                                             </li>
@@ -253,14 +235,14 @@ export default function Capabilities() {
                         {/* SMALL FOOTNOTE */}
                         <MotionReveal delay={0.35} className="mt-3 flex flex-wrap items-center justify-between gap-3">
                             <span
-                                className={`${mono.className} text-[7px] uppercase tracking-[0.2em] text-ink/25`}
+                                className={`${mono.className} text-xs uppercase tracking-[0.2em] text-ink/60`}
                             >
                                 Interface · Systems · Data · Delivery
                             </span>
 
                             <a
                                 href="#contact"
-                                className="group flex items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.18em] transition-colors hover:text-accent"
+                                className="group flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors hover:text-accent"
                             >
                                 Build something
                                 <FiArrowUpRight className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "title": "Design System: Moiz Latif Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Charcoal Ink", "canonical": "#11110F", "tonalRamp": ["#050504", "#11110F", "#242320", "#3d3b36", "#5c5952", "#918C83", "#c4bfb5", "#EDE9E0"] },
+      "surface": { "role": "neutral", "displayName": "Warm Surface", "canonical": "#242320", "tonalRamp": ["#11110F", "#1b1a18", "#242320", "#33312d", "#4a4742", "#6b675f", "#918C83", "#c4bfb5"] },
+      "ink": { "role": "neutral", "displayName": "Bone Cream", "canonical": "#EDE9E0", "tonalRamp": ["#5c5952", "#918C83", "#b3aea4", "#c9c4ba", "#d9d5cb", "#EDE9E0", "#f4f1ea", "#faf8f4"] },
+      "muted": { "role": "neutral", "displayName": "Stone Muted", "canonical": "#918C83", "tonalRamp": ["#242320", "#3d3b36", "#5c5952", "#75716a", "#918C83", "#aaa59c", "#c4bfb5", "#ddd9d0"] },
+      "accent": { "role": "primary", "displayName": "Terracotta", "canonical": "#C56A4A", "tonalRamp": ["#3a1a10", "#5e2c1b", "#8a4129", "#a95639", "#C56A4A", "#d78b70", "#e6b09d", "#f4dbd0"] },
+      "devflow-accent": { "role": "tertiary", "displayName": "DevFlow Blue", "canonical": "#2f5be8", "tonalRamp": ["#0b1a4d", "#142d86", "#2347c9", "#2f5be8", "#5f82ee", "#8fa9f3", "#c2d0f8", "#e8eefc"] },
+      "gizmo-accent": { "role": "tertiary", "displayName": "Gizmo Lime", "canonical": "#c8f03c", "tonalRamp": ["#2a3306", "#4f6310", "#7f9c1c", "#a6c92a", "#c8f03c", "#d6f56d", "#e6f9a5", "#f4fcd6"] },
+      "postvault-accent": { "role": "tertiary", "displayName": "PostVault Rust", "canonical": "#b4502c", "tonalRamp": ["#341507", "#5a2410", "#7c3319", "#a3441f", "#b4502c", "#cc7b5a", "#e1ac95", "#f3dbcf"] },
+      "axion-accent": { "role": "tertiary", "displayName": "Axion Signal Red", "canonical": "#dc2626", "tonalRamp": ["#3b0808", "#6b1111", "#991b1b", "#dc2626", "#ff5a52", "#ff8a84", "#ffb9b5", "#ffe1df"] },
+      "movielyzer-accent": { "role": "tertiary", "displayName": "Movielyzer Lime", "canonical": "#c8f03c", "tonalRamp": ["#2a3306", "#4f6310", "#7f9c1c", "#a6c92a", "#c8f03c", "#d6f56d", "#e6f9a5", "#f4fcd6"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Section statements on About and Contact in Instrument Serif." },
+      "spread-title": { "displayName": "Spread Title", "purpose": "Project name on a Work spread, ending in an accent-text period." },
+      "title": { "displayName": "Title", "purpose": "One-line outcomes, hero statement and quotes in serif at about 80% ink." },
+      "body": { "displayName": "Body", "purpose": "Fact rows and paragraphs, Archivo 15px, 46 to 56ch." },
+      "label": { "displayName": "Label", "purpose": "Uppercase tracked nav and button text, 12px minimum, never a kicker above a heading." },
+      "data": { "displayName": "Data", "purpose": "JetBrains Mono for stack, numbers and attributions only." }
+    },
+    "shadows": [
+      { "name": "screenshot-lift", "value": "0 28px 60px -24px rgb(0 0 0 / 0.4)", "purpose": "Ambient lift under a spread screenshot frame." },
+      { "name": "menu-panel", "value": "0 30px 80px -20px rgba(0,0,0,0.5)", "purpose": "Mobile menu dialog over a blurred backdrop." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Standard UI easing for press, hover, rail and wipe." },
+      { "name": "duration-press", "value": "150ms", "purpose": "Press scale 0.97 and border colour on controls." },
+      { "name": "duration-hover", "value": "200ms", "purpose": "Arrow nudge, dot scale, progress bars." },
+      { "name": "duration-panel", "value": "250-300ms", "purpose": "Crossfades, lightbox, mobile menu panel." },
+      { "name": "duration-rail", "value": "350ms", "purpose": "Rail colour change as the active world switches." },
+      { "name": "duration-wipe", "value": "600ms", "purpose": "One-time screenshot clip wipe on spread entry." },
+      { "name": "reveal-fade-up", "value": "24px, 700ms, once", "purpose": "Scroll reveal on home sections; user-driven UI stays under 300ms." },
+      { "name": "reduced-motion", "value": "durations 0.01ms; MotionConfig reducedMotion=user", "purpose": "Honoured globally in globals.css and the motion provider." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "View Live Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary pill action on a spread, filled with the world's accent.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">View live <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17L17 7M7 7h10v10\"/></svg></a>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 20px 0 24px;border-radius:9999px;background:#2f5be8;color:#fff;font:600 14px Archivo,system-ui,sans-serif;text-decoration:none;transition:transform 150ms cubic-bezier(0.23,1,0.32,1)}.ds-btn-primary:active{transform:scale(0.97)}.ds-btn-primary:focus-visible{outline:2px solid #08122a;outline-offset:3px}"
+    },
+    {
+      "name": "Source Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined pill beside the primary action; border goes to full ink on hover.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">Source</a>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:9999px;border:1px solid rgba(8,18,42,0.3);color:#08122a;font:600 14px Archivo,system-ui,sans-serif;text-decoration:none;transition:transform 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1)}.ds-btn-secondary:hover{border-color:#08122a}.ds-btn-secondary:active{transform:scale(0.97)}.ds-btn-secondary:focus-visible{outline:2px solid #08122a;outline-offset:3px}"
+    },
+    {
+      "name": "Hero CTA",
+      "kind": "button",
+      "refersTo": "hero-cta",
+      "description": "Outline pill with a terracotta disc; terracotta fill rises on hover.",
+      "html": "<a class=\"ds-hero-cta\" href=\"#\"><span class=\"ds-hero-cta-fill\"></span><span class=\"ds-hero-cta-label\">Explore work</span><span class=\"ds-hero-cta-disc\">&#8599;</span></a>",
+      "css": ".ds-hero-cta{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;width:320px;height:48px;padding:0 5px 0 24px;border:1px solid rgba(237,233,224,0.3);border-radius:9999px;color:#EDE9E0;font:500 12px Archivo,system-ui,sans-serif;letter-spacing:0.22em;text-transform:uppercase;text-decoration:none;background:#11110F}.ds-hero-cta-fill{position:absolute;inset:0;border-radius:9999px;background:#C56A4A;transform:translateY(100%);transition:transform 300ms cubic-bezier(0.23,1,0.32,1)}.ds-hero-cta-label,.ds-hero-cta-disc{position:relative}.ds-hero-cta-disc{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9999px;background:#C56A4A;color:#11110F;transition:transform 300ms cubic-bezier(0.23,1,0.32,1)}.ds-hero-cta:hover{border-color:#C56A4A}.ds-hero-cta:hover .ds-hero-cta-fill{transform:translateY(0)}.ds-hero-cta:hover .ds-hero-cta-disc{transform:rotate(45deg);background:#11110F;color:#C56A4A}.ds-hero-cta:focus-visible{outline:2px solid #C56A4A;outline-offset:3px}"
+    },
+    {
+      "name": "Rail Chip",
+      "kind": "chip",
+      "refersTo": "rail-chip",
+      "description": "44px project chip with an accent dot; active chip full opacity with scaled dot.",
+      "html": "<a class=\"ds-chip\" href=\"#\"><span class=\"ds-chip-dot\"></span>DevFlow</a>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:9999px;color:#08122a;font:500 14px Archivo,system-ui,sans-serif;text-decoration:none;opacity:1}.ds-chip-dot{width:12px;height:12px;border-radius:9999px;border:1px solid rgba(8,18,42,0.4);background:#2f5be8;transform:scale(1.25);transition:transform 200ms cubic-bezier(0.23,1,0.32,1)}.ds-chip:active .ds-chip-dot{transform:scale(0.9)}.ds-chip:focus-visible{outline:2px solid #08122a;outline-offset:2px}"
+    },
+    {
+      "name": "Gallery Control",
+      "kind": "button",
+      "refersTo": "gallery-control",
+      "description": "44px round previous and next control under a screenshot.",
+      "html": "<button class=\"ds-ctrl\" aria-label=\"Next screenshot\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-ctrl{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:9999px;border:1px solid rgba(8,18,42,0.25);background:transparent;color:#08122a;cursor:pointer;transition:transform 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1),background-color 150ms cubic-bezier(0.23,1,0.32,1)}.ds-ctrl:hover{border-color:rgba(8,18,42,0.6);background:rgba(8,18,42,0.1)}.ds-ctrl:active{transform:scale(0.96)}.ds-ctrl:focus-visible{outline:2px solid #08122a;outline-offset:2px}"
+    },
+    {
+      "name": "Fact Row List",
+      "kind": "custom",
+      "description": "Three engineering facts between hairlines, the spread's proof block.",
+      "html": "<ul class=\"ds-facts\"><li>Queue-backed notifications keep requests fast.</li><li>Typed API contracts end to end.</li><li>Deployed and live.</li></ul>",
+      "css": ".ds-facts{list-style:none;margin:0;padding:0;max-width:46ch;border-top:1px solid rgba(8,18,42,0.15)}.ds-facts li{padding:12px 0;border-bottom:1px solid rgba(8,18,42,0.15);color:rgba(8,18,42,0.8);font:400 15px/1.6 Archivo,system-ui,sans-serif}"
+    },
+    {
+      "name": "Spread Title",
+      "kind": "custom",
+      "description": "Serif project name with an accent-text full stop.",
+      "html": "<h2 class=\"ds-title\">DevFlow<span>.</span></h2>",
+      "css": ".ds-title{margin:0;color:#08122a;font:400 clamp(3rem,4.6vw,5.25rem)/0.9 'Instrument Serif',Georgia,serif;letter-spacing:-0.035em}.ds-title span{color:#2347c9}"
+    },
+    {
+      "name": "Icon Link",
+      "kind": "button",
+      "description": "Round outline social button; hover lifts and turns terracotta.",
+      "html": "<a class=\"ds-icon\" href=\"#\" aria-label=\"GitHub\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg></a>",
+      "css": ".ds-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:9999px;border:1px solid rgba(237,233,224,0.25);color:rgba(237,233,224,0.7);background:#11110F;transition:transform 300ms cubic-bezier(0.23,1,0.32,1),border-color 300ms,color 300ms}.ds-icon:hover{transform:translateY(-4px);border-color:#C56A4A;color:#C56A4A}.ds-icon:focus-visible{outline:2px solid #C56A4A;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Showroom With One Fixed Rail",
+    "overview": "The identity is an editorial portfolio: Instrument Serif display on a dark ink ground (paper, #11110F) alternating with a warm cream ground (ink, #EDE9E0), one terracotta accent (#C56A4A), and hairline rules at 15% ink. The home sections are quiet, typographic and large. The Work surface is the showroom: five shipped products each take a full-viewport spread in their own ground, ink, accent and one background motif, taken from what the product actually looks like. Only the frame stays constant: the serif voice, the Archivo text, the hairline rail, the pill controls, the screenshot treatment.\n\nThe system therefore has two layers. The site identity (terracotta on ink/cream) governs the hero, About, Capabilities, Experience and Contact. The project worlds govern only the spreads and the rail above them. A world never leaks into the site chrome, and the site accent never appears inside a spread.\n\nDensity is generous: big type, few elements per viewport, one primary action. The tone is calm and proof-led; no invented metrics, no decoration that is not a motif drawn from a real product.",
+    "keyCharacteristics": [
+      "Two grounds on the home page (near-black and warm cream), five more on Work.",
+      "Serif display at tight leading (0.84 to 0.9) and negative tracking (-0.035em).",
+      "Pills for every action and control; hairlines, not boxes, for structure.",
+      "Flat surfaces; a single soft shadow only under screenshots and the mobile menu panel.",
+      "One ease-out curve and sub-300ms UI motion; reduced motion honoured globally."
+    ],
+    "rules": [
+      { "name": "The Own-World Rule", "body": "A spread uses only its project's world variables. Never mix one project's accent into another's spread, and never use the site terracotta inside a spread.", "section": "colors" },
+      { "name": "The Text Variant Rule", "body": "Where an accent is used as text or a thin line on its ground, use that world's accent-text value, not the fill accent. Lime on off-white fails as text, so Gizmo's text accent is black.", "section": "colors" },
+      { "name": "The One Voice Rule", "body": "On the home page, terracotta is the only chromatic colour and stays rare.", "section": "colors" },
+      { "name": "The Mono-For-Data Rule", "body": "JetBrains Mono appears only on stack, numbers and attributions. It is not a general label face.", "section": "typography" },
+      { "name": "The 12px Floor Rule", "body": "No text is set below 12px. Spread stack list and secondary notes use 13px.", "section": "typography" },
+      { "name": "The Flat-At-Rest Rule", "body": "Buttons, chips and cards carry no shadow. Hard offset shadows are not part of this system.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the type voice constant: Instrument Serif for display and emphasis, Archivo for text, mono for data only.",
+      "Do give every new project a full world: ground, ink, accent, on-accent, accent-text and one motif drawn from the shipped product.",
+      "Do check each world's accent-as-text contrast and use the accent-text variant for text and lines.",
+      "Do keep controls at least 44px (rail chips, gallery controls, next links) and text at least 12px.",
+      "Do use cubic-bezier(0.23, 1, 0.32, 1) with UI durations under 300ms, and gate hover motion behind (hover: hover).",
+      "Do keep the screenshot as the hero object and let wide ones bleed off the right edge."
+    ],
+    "donts": [
+      "Don't put an eyebrow or kicker label above a heading; the headline stands alone.",
+      "Don't reuse one spread template with different screenshots only; the ground and motif must change.",
+      "Don't use the site terracotta inside a project spread, or a project accent on the home page.",
+      "Don't add hard offset shadows, glyph icons, or card boxes to hold content that hairlines already organise.",
+      "Don't invent metrics, testimonials or numbers to fill a spread.",
+      "Don't let a motion run without a reduced-motion path."
+    ]
+  }
+}

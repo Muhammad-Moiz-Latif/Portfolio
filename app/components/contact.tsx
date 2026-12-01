@@ -76,31 +76,12 @@ export default function Contact() {
             className="relative flex min-h-dvh overflow-x-clip bg-ink text-paper"
         >
             <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-6 py-6 lg:px-14 lg:py-8">
-                {/* HEADER */}
-                <MotionReveal className="flex shrink-0 items-center justify-between border-b border-paper/15 pb-4">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.28em]">
-                        05 / Contact
-                    </span>
-
-                    <span
-                        className={`${mono.className} hidden text-[9px] uppercase tracking-[0.25em] text-paper/40 sm:block`}
-                    >
-                        Let&apos;s make something useful
-                    </span>
-                </MotionReveal>
-
                 {/* MAIN */}
                 <div className="flex min-h-0 flex-1 flex-col justify-between gap-10 py-8 lg:gap-8 lg:py-6">
                     {/* STATEMENT */}
                     <MotionReveal className="flex flex-1 flex-col justify-center">
-                        <p
-                            className={`${mono.className} mb-5 text-[9px] uppercase tracking-[0.28em] text-accent`}
-                        >
-                            Open to opportunities
-                        </p>
-
-                        <h2
-                            className={`${serif.className} text-[clamp(2.4rem,min(9.4vw,14vh),10rem)] leading-[0.84] tracking-[-0.055em]`}
+<h2
+                            className={`${serif.className} text-[clamp(2.4rem,min(8vw,12vh),6rem)] leading-[0.84] tracking-[-0.035em]`}
                         >
                             Have something
                             <br />
@@ -112,17 +93,14 @@ export default function Contact() {
                     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-end lg:gap-20">
                         {/* LEFT — message + CTA */}
                         <MotionReveal delay={0.1}>
-                            <p className="max-w-[470px] text-[13px] leading-5 text-paper/60 lg:text-sm lg:leading-6">
-                                Whether it&apos;s a product that needs a
-                                developer, a problem worth solving, or simply a
-                                conversation about an idea — I&apos;d like to
-                                hear about it.
+                            <p className="max-w-[470px] text-[15px] leading-5 text-paper/60 lg:text-sm lg:leading-6">
+                                Open to full-time roles and to freelance or contract work. Whether it&apos;s a product that needs a developer, a problem worth solving, or simply a conversation about an idea, I&apos;d like to hear about it.
                             </p>
 
                             <button
                                 type="button"
                                 onClick={() => setContactChoiceOpen(true)}
-                                className="group relative mt-7 flex h-12 w-full max-w-[340px] items-center justify-between overflow-hidden rounded-full border border-paper/30 pl-6 pr-[5px] text-[11px] font-medium uppercase tracking-[0.22em] transition-colors duration-500 hover:border-accent"
+                                className="group relative mt-7 flex h-12 w-full max-w-[340px] items-center justify-between overflow-hidden rounded-full border border-paper/30 pl-6 pr-[5px] text-xs font-medium uppercase tracking-[0.22em] transition-colors duration-500 hover:border-accent"
                             >
                                 <span
                                     aria-hidden
@@ -172,13 +150,13 @@ export default function Contact() {
                                                 }
                                                 className="group grid grid-cols-[28px_90px_1fr_auto] items-center gap-3 border-b border-paper/15 py-[clamp(0.4rem,1.2vh,0.8rem)] transition-colors duration-300 hover:text-accent"
                                             >
-                                                <Icon className="text-[15px] text-paper/45 transition-colors group-hover:text-accent" />
+                                                <Icon className="text-[15px] text-paper/60 transition-colors group-hover:text-accent" />
 
-                                                <span className="text-[9px] font-semibold uppercase tracking-[0.2em]">
+                                                <span className="text-xs font-semibold uppercase tracking-[0.2em]">
                                                     {label}
                                                 </span>
 
-                                                <span className="hidden truncate text-xs text-paper/50 transition-colors group-hover:text-accent min-[400px]:block">
+                                                <span className="hidden truncate text-xs text-paper/60 transition-colors group-hover:text-accent min-[400px]:block">
                                                     {value}
                                                 </span>
 
@@ -195,27 +173,27 @@ export default function Contact() {
                 {/* FOOTER */}
                 <div className="flex shrink-0 flex-col gap-3 pb-[env(safe-area-inset-bottom)] pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <span
-                        className={`${mono.className} text-[8px] uppercase tracking-[0.2em] text-paper/30`}
+                        className={`${mono.className} text-xs uppercase tracking-[0.2em] text-paper/60`}
                     >
                         Moiz Latif · Full-Stack Developer
                     </span>
 
                     <span
-                        className={`${mono.className} text-[8px] uppercase tracking-[0.2em] text-paper/30`}
+                        className={`${mono.className} text-xs uppercase tracking-[0.2em] text-paper/60`}
                     >
                         Islamabad · Pakistan
                     </span>
 
                     <div className="flex items-center gap-6">
                         <span
-                            className={`${mono.className} text-[8px] uppercase tracking-[0.2em] text-paper/30`}
+                            className={`${mono.className} text-xs uppercase tracking-[0.2em] text-paper/60`}
                         >
                             © {new Date().getFullYear()}
                         </span>
 
                         <a
                             href="#top"
-                            className="group flex h-10 items-center gap-3 rounded-full border border-paper/30 pl-5 pr-1 text-[10px] font-medium uppercase tracking-[0.22em] text-paper transition-colors duration-300 hover:border-accent hover:bg-accent"
+                            className="group flex h-10 items-center gap-3 rounded-full border border-paper/30 pl-5 pr-1 text-xs font-medium uppercase tracking-[0.22em] text-paper transition-colors duration-300 hover:border-accent hover:bg-accent"
                         >
                             Back to top
                             <span
@@ -246,7 +224,7 @@ export default function Contact() {
                             <div className="flex items-start justify-between gap-6">
                                 <div>
                                     <p
-                                        className={`${mono.className} text-[9px] uppercase tracking-[0.25em] text-accent`}
+                                        className={`${mono.className} text-xs uppercase tracking-[0.25em] text-accent`}
                                     >
                                         Let&apos;s talk
                                     </p>
@@ -262,7 +240,7 @@ export default function Contact() {
                                     onClick={() => setContactChoiceOpen(false)}
                                     aria-label="Close contact options"
                                     data-autofocus
-                                    className="text-paper/50 transition-colors hover:text-paper"
+                                    className="text-paper/60 transition-colors hover:text-paper"
                                 >
                                     ×
                                 </button>
@@ -271,7 +249,7 @@ export default function Contact() {
                             <div className="mt-7 grid gap-3">
                                 <a
                                     href={`mailto:${EMAIL}`}
-                                    className="border border-paper/20 px-4 py-3 text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-accent hover:text-accent"
+                                    className="border border-paper/20 px-4 py-3 text-xs uppercase tracking-[0.18em] transition-colors hover:border-accent hover:text-accent"
                                 >
                                     Email me · {EMAIL}
                                 </a>
@@ -279,7 +257,7 @@ export default function Contact() {
                                     href="https://www.linkedin.com/in/moiz-latif-872414253/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="border border-paper/20 px-4 py-3 text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-accent hover:text-accent"
+                                    className="border border-paper/20 px-4 py-3 text-xs uppercase tracking-[0.18em] transition-colors hover:border-accent hover:text-accent"
                                 >
                                     Message me on LinkedIn
                                 </a>
@@ -288,7 +266,7 @@ export default function Contact() {
                             <button
                                 type="button"
                                 onClick={() => setContactChoiceOpen(false)}
-                                className="mt-5 text-[9px] uppercase tracking-[0.2em] text-paper/45 transition-colors hover:text-paper"
+                                className="mt-5 text-xs uppercase tracking-[0.2em] text-paper/60 transition-colors hover:text-paper"
                             >
                                 Cancel
                             </button>

@@ -302,7 +302,7 @@ export function CopyEmailLink({
                 aria-live="polite"
                 className={
                     copied
-                        ? "pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-accent"
+                        ? "pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap text-xs uppercase tracking-[0.2em] text-accent"
                         : "sr-only"
                 }
             >

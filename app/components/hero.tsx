@@ -63,7 +63,7 @@ export default function Hero() {
 
                     <a
                         href="#projects"
-                        className="group relative mt-8 flex h-12 w-full items-center justify-between overflow-hidden rounded-full border border-ink/30 pl-6 pr-[5px] text-[11px] font-medium uppercase tracking-[0.22em] text-ink transition-colors duration-500 hover:border-accent"
+                        className="group relative mt-8 flex h-12 w-full items-center justify-between overflow-hidden rounded-full border border-ink/30 pl-6 pr-[5px] text-xs font-medium uppercase tracking-[0.22em] text-ink transition-colors duration-500 hover:border-accent"
                     >
                         <span
                             aria-hidden

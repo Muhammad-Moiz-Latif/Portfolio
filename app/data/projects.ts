@@ -1,36 +1,40 @@
 import type { StaticImageData } from "next/image";
 
-import devflow_thumbnail from "@/app/assets/devflow-05.webp";
-import devflow_01 from "@/app/assets/devflow-04.webp";
-import devflow_02 from "@/app/assets/devflow-02.webp";
-import devflow_03 from "@/app/assets/devflow-03.webp";
-import devflow_04 from "@/app/assets/devflow-01.webp";
-import gizmo_thumbnail from "@/app/assets/gizmo-01.webp";
-import gizmo_01 from "@/app/assets/gizmo-04.webp";
-import gizmo_02 from "@/app/assets/gizmo-02.webp";
-import gizmo_03 from "@/app/assets/gizmo-03.webp";
-import gizmo_04 from "@/app/assets/gizmo-05.webp";
-import postvault_thumbnail from "@/app/assets/postvault-01.webp";
-import postvault_01 from "@/app/assets/postvault-03.webp";
-import postvault_02 from "@/app/assets/postvault-04.webp";
-import postvault_03 from "@/app/assets/postvault-05.webp";
-import postvault_04 from "@/app/assets/postvault-02.webp";
-import axion_thumbnail from "@/app/assets/axion-01.webp";
-import axion_01 from "@/app/assets/axion-02.webp";
-import axion_02 from "@/app/assets/axion-03.webp";
-import axion_03 from "@/app/assets/axion-04.webp";
-import movielyzer_thumbnail from "@/app/assets/movielyzer_01.webp";
-import movielyzer_01 from "@/app/assets/movielyzer_02.webp";
-import movielyzer_02 from "@/app/assets/movielyzer_03.webp";
-import movielyzer_03 from "@/app/assets/movielyzer_04.webp";
+import devflow_1 from "@/app/assets/devflow-01.webp";
+import devflow_2 from "@/app/assets/devflow-02.webp";
+import devflow_3 from "@/app/assets/devflow-03.webp";
+import devflow_4 from "@/app/assets/devflow-04.webp";
+import devflow_5 from "@/app/assets/devflow-05.webp";
+import gizmo_1 from "@/app/assets/gizmo-01.webp";
+import gizmo_2 from "@/app/assets/gizmo-02.webp";
+import gizmo_3 from "@/app/assets/gizmo-03.webp";
+import gizmo_4 from "@/app/assets/gizmo-04.webp";
+import gizmo_5 from "@/app/assets/gizmo-05.webp";
+import postvault_1 from "@/app/assets/postvault-01.webp";
+import postvault_2 from "@/app/assets/postvault-02.webp";
+import postvault_3 from "@/app/assets/postvault-03.webp";
+import postvault_4 from "@/app/assets/postvault-04.webp";
+import postvault_5 from "@/app/assets/postvault-05.webp";
+import axion_1 from "@/app/assets/axion-01.webp";
+import axion_2 from "@/app/assets/axion-02.webp";
+import axion_3 from "@/app/assets/axion-03.webp";
+import axion_4 from "@/app/assets/axion-04.webp";
+import axion_5 from "@/app/assets/axion-05.webp";
+import movielyzer_1 from "@/app/assets/movielyzer-01.webp";
 
-/** Shorter copy used by the homepage "Selected work" section. */
-export type FeaturedOverride = {
-    category: string;
-    description: string;
-    stack: string[];
-    imageAlt: string;
-    href?: string;
+
+/** Each project is shown in its own world, sampled from what it shipped. */
+export type World = {
+    ground: string;
+    ink: string;
+    /** Fill colour (buttons, active chip). */
+    accent: string;
+    /** Text on top of the accent fill. */
+    onAccent: string;
+    /** Accent as text/line on the ground (must hold contrast there). */
+    accentText: string;
+    /** Background motif drawn behind the spread. */
+    motif: "blueprint" | "lime" | "paper" | "scan" | "wave";
 };
 
 export type Project = {
@@ -50,8 +54,7 @@ export type Project = {
     images: StaticImageData[];
     imageAlt: string;
     accentLabel: string;
-    /** Present on the projects shown on the homepage. */
-    featured?: FeaturedOverride;
+    world: World;
 };
 
 export const projects: Project[] = [
@@ -105,32 +108,18 @@ export const projects: Project[] = [
         href: "https://dev-flow-brown.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/DevFlow",
 
-        images: [devflow_thumbnail, devflow_01, devflow_02, devflow_03, devflow_04],
+        images: [devflow_1, devflow_2, devflow_3, devflow_4, devflow_5],
         imageAlt: "DevFlow real-time project management workspace",
 
         accentLabel: "REAL-TIME SYSTEM",
 
-        featured: {
-            category: "Collaborative Project Management",
-            description:
-                "A real-time workspace for teams to plan, organize, and move work forward together.",
-            stack: [
-                "React",
-                "TypeScript",
-                "Redux Toolkit",
-                "Zustand",
-                "Tailwind CSS",
-                "React Query",
-                "WebSockets",
-                "Redis",
-                "PostgreSQL",
-                "Drizzle ORM",
-                "Docker",
-                "BullMQ",
-                "Resend",
-                "Cloudflare",
-            ],
-            imageAlt: "DevFlow sprint board with tasks across workspace columns",
+        world: {
+            ground: "#f4f8fb",
+            ink: "#08122a",
+            accent: "#2f5be8",
+            onAccent: "#ffffff",
+            accentText: "#2347c9",
+            motif: "blueprint",
         },
     },
 
@@ -182,26 +171,18 @@ export const projects: Project[] = [
         href: "https://gizmo-jb17.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/Gizmo",
 
-        images: [gizmo_thumbnail, gizmo_01, gizmo_02, gizmo_03, gizmo_04],
+        images: [gizmo_1, gizmo_2, gizmo_3, gizmo_4, gizmo_5],
         imageAlt: "Gizmo technology marketplace storefront",
 
         accentLabel: "FULL-STACK COMMERCE",
 
-        featured: {
-            category: "Commerce",
-            description:
-                "A full-stack commerce experience with payments, authentication, media, and administration built around it.",
-            stack: [
-                "React",
-                "Redux Toolkit",
-                "JWT",
-                "REST APIs",
-                "PostgreSQL",
-                "Prisma",
-                "Stripe",
-                "Cloudinary",
-            ],
-            imageAlt: "Gizmo storefront showing the product catalog",
+        world: {
+            ground: "#f7f7f5",
+            ink: "#0b0b0b",
+            accent: "#c8f03c",
+            onAccent: "#0b0b0b",
+            accentText: "#0b0b0b",
+            motif: "lime",
         },
     },
 
@@ -251,38 +232,21 @@ export const projects: Project[] = [
 
         deployed: "Frontend on Vercel · Backend on Render",
 
-        href: "https://v0-postvault.vercel.app/auth",
+        href: "https://v0-postvault.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/postvault",
 
-        images: [
-            postvault_thumbnail,
-            postvault_01,
-            postvault_02,
-            postvault_03,
-            postvault_04
-        ],
+        images: [postvault_1, postvault_2, postvault_3, postvault_4, postvault_5],
         imageAlt: "PostVault social publishing platform",
 
         accentLabel: "SOCIAL APPLICATION",
 
-        featured: {
-            category: "Publishing / Community",
-            description:
-                "A publishing platform built around writing, discovery, interaction, and the systems that support them.",
-            stack: [
-                "React",
-                "TypeScript",
-                "Redux Toolkit",
-                "Tailwind CSS",
-                "REST APIs",
-                "PostgreSQL",
-                "Cloudflare",
-                "Nodemailer",
-                "Prisma",
-            ],
-            // Homepage links to the site root; the /work page deep-links to /auth.
-            href: "https://v0-postvault.vercel.app",
-            imageAlt: "PostVault article page in the publishing platform",
+        world: {
+            ground: "#fcf4ec",
+            ink: "#2a1c14",
+            accent: "#b4502c",
+            onAccent: "#fff7ef",
+            accentText: "#a3441f",
+            motif: "paper",
         },
     },
 
@@ -329,11 +293,20 @@ export const projects: Project[] = [
         href: "https://axion-two-beige.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/Axion",
 
-        images: [axion_thumbnail, axion_01, axion_02, axion_03],
+        images: [axion_1, axion_2, axion_3, axion_4, axion_5],
 
         imageAlt: "Axion premium fitness experience",
 
         accentLabel: "PRODUCT DESIGN",
+
+        world: {
+            ground: "#060606",
+            ink: "#f2f2f0",
+            accent: "#dc2626",
+            onAccent: "#ffffff",
+            accentText: "#ff5a52",
+            motif: "scan",
+        },
     },
 
     {
@@ -381,15 +354,22 @@ export const projects: Project[] = [
         href: "https://movielyzer.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/movielyzer",
 
-        images: [movielyzer_thumbnail, movielyzer_01, movielyzer_02, movielyzer_03],
+        images: [movielyzer_1],
 
         imageAlt: "Movielyzer AI video discovery experience",
 
         accentLabel: "AI PRODUCT UX",
+
+        world: {
+            ground: "#0b0c05",
+            ink: "#f4f4ef",
+            accent: "#c8f03c",
+            onAccent: "#0b0c05",
+            accentText: "#c8f03c",
+            motif: "wave",
+        },
     },
 ];
 
-/** Projects shown on the homepage, with their shorter copy applied. */
-export const featuredProjects: Project[] = projects.flatMap((project) =>
-    project.featured ? [{ ...project, ...project.featured }] : [],
-);
+/** Projects shown on the homepage (the rest live on /work). */
+export const featuredProjects: Project[] = projects.slice(0, 3);

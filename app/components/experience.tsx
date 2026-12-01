@@ -1,7 +1,6 @@
 import { mono, serif } from "@/app/fonts";
 import { FiArrowDownRight, FiArrowUpRight } from "react-icons/fi";
 import {
-    MotionReveal,
     MotionMilestone,
     MotionRoutePath,
 } from "./motion";
@@ -97,7 +96,7 @@ const nodeStyles = {
 };
 
 const titleStyles = {
-    1: "text-[13px] font-semibold uppercase tracking-[0.12em]",
+    1: "text-[15px] font-semibold uppercase tracking-[0.12em]",
     2: `${serif.className} text-[clamp(1.5rem,min(2.2vw,4vh),2.1rem)] leading-none tracking-[-0.03em]`,
     3: `${serif.className} text-[clamp(1.9rem,min(3.2vw,5.6vh),3.2rem)] leading-[0.95] tracking-[-0.04em]`,
 };
@@ -109,30 +108,17 @@ export default function Experience() {
             className="relative min-h-dvh overflow-x-clip bg-paper text-ink"
         >
             <div className="mx-auto flex w-full max-w-[1440px] flex-col px-6 py-6 lg:px-14 lg:py-8">
-                {/* HEADER */}
-                <MotionReveal className="flex shrink-0 items-center justify-between border-b border-ink/15 pb-4">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.28em]">
-                        04 / Experience
-                    </span>
-
-                    <span
-                        className={`${mono.className} hidden text-[9px] uppercase tracking-[0.25em] text-ink/40 sm:block`}
-                    >
-                        A short record of the journey
-                    </span>
-                </MotionReveal>
-
                 {/* MAIN */}
                 <div className="grid grid-cols-1 gap-12 pt-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:pt-6">
                     {/* LEFT — pinned while the route scrolls */}
                     <div className="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:self-start">
                         <h2
-                            className={`${serif.className} text-[clamp(2.75rem,min(5vw,9vh),5.75rem)] leading-[0.9] tracking-[-0.05em]`}
+                            className={`${serif.className} text-[clamp(2.75rem,min(5vw,9vh),5.75rem)] leading-[0.9] tracking-[-0.035em]`}
                         >
                             Started with
                             <br />
                             learning.
-                            <span className="mt-2 block text-ink/40">
+                            <span className="mt-2 block text-ink/60">
                                 Stayed for
                                 <br />
                                 the building.
@@ -142,7 +128,7 @@ export default function Experience() {
                         <div className="mt-8 flex max-w-[420px] items-start gap-4">
                             <FiArrowDownRight className="mt-1 shrink-0 text-accent" />
 
-                            <p className="text-[13px] leading-5 text-ink/60 lg:text-sm lg:leading-6">
+                            <p className="text-[15px] leading-5 text-ink/60 lg:text-sm lg:leading-6">
                                 I&apos;m at the beginning of my professional
                                 career, but I&apos;ve spent the last few years
                                 deliberately pushing beyond tutorials and small
@@ -184,12 +170,12 @@ export default function Experience() {
 
                                     <div className="flex items-center gap-3">
                                         <span
-                                            className={`${mono.className} text-[9px] uppercase tracking-[0.08em] text-ink/45`}
+                                            className={`${mono.className} text-xs uppercase tracking-[0.08em] text-ink/60`}
                                         >
                                             {m.year}
                                         </span>
 
-                                        <span className="text-[8px] uppercase tracking-[0.18em] text-accent">
+                                        <span className="text-xs uppercase tracking-[0.18em] text-accent">
                                             {m.current ? "Now" : m.type}
                                         </span>
                                     </div>
@@ -198,14 +184,14 @@ export default function Experience() {
                                         {m.title}
                                     </h3>
 
-                                    <p className="mt-1.5 text-[10px] uppercase tracking-[0.15em] text-ink/45">
+                                    <p className="mt-1.5 text-xs uppercase tracking-[0.15em] text-ink/60">
                                         {m.organization}
                                     </p>
 
                                     <p
                                         className={`mt-3 max-w-[520px] ${m.level === 3
                                             ? "text-sm leading-6 text-ink/70"
-                                            : "text-[13px] leading-5 text-ink/55"
+                                            : "text-[15px] leading-5 text-ink/60"
                                             }`}
                                     >
                                         {m.description}
@@ -216,7 +202,7 @@ export default function Experience() {
                                             href={m.href}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="mt-3 inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] transition-colors hover:text-accent"
+                                            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors hover:text-accent"
                                         >
                                             View repository
                                             <FiArrowUpRight />
@@ -231,28 +217,14 @@ export default function Experience() {
                             style={
                                 { "--x": `${last.x}%` } as React.CSSProperties
                             }
-                            className={`${mono.className} border-l border-accent pb-1 pl-7 text-[8px] uppercase tracking-[0.22em] text-accent xl:absolute xl:bottom-0 xl:border-l-0 xl:pb-0 xl:pl-0 xl:[left:var(--x)] xl:-translate-x-1/2 xl:whitespace-nowrap`}
+                            className={`${mono.className} border-l border-accent pb-1 pl-7 text-xs uppercase tracking-[0.22em] text-accent xl:absolute xl:bottom-0 xl:border-l-0 xl:pb-0 xl:pl-0 xl:[left:var(--x)] xl:-translate-x-1/2 xl:whitespace-nowrap`}
                         >
                             ↓ Still building
                         </p>
                     </div>
                 </div>
 
-                {/* FOOTER */}
-                <div className="mt-10 flex shrink-0 items-center justify-between border-t border-ink/15 pt-4 lg:mt-12">
-                    <span
-                        className={`${mono.className} text-[8px] uppercase tracking-[0.2em] text-ink/30`}
-                    >
-                        Islamabad · Pakistan
-                    </span>
-
-                    <span
-                        className={`${mono.className} text-[8px] uppercase tracking-[0.2em] text-ink/30`}
-                    >
-                        2022 — Present
-                    </span>
                 </div>
-            </div>
         </section>
     );
 }
