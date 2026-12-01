@@ -1,34 +1,42 @@
 import type { Project } from "@/app/data/projects";
-import WorkRail from "./work-rail";
+import type { SpreadEnd } from "./world-spread";
 import WorldSpread from "./world-spread";
 
-/** The rail plus one world spread per project. */
+/**
+ * One world spread per project. Sides alternate, and each spread closes with a
+ * band in the next project's world. `last` closes the final spread (omit for none).
+ */
 export default function WorkSpreads({
     projects,
-    endLink,
+    last,
 }: {
     projects: Project[];
-    endLink?: { href: string; label: string };
+    last?: SpreadEnd;
 }) {
     return (
         <div>
-            <WorkRail
-                projects={projects.map(({ number, name, category, year, world }) => ({
-                    number,
-                    name,
-                    category,
-                    year,
-                    world,
-                }))}
-            />
-            {projects.map((project, i) => (
-                <WorldSpread
-                    key={project.number}
-                    project={project}
-                    next={projects[i + 1]}
-                    endLink={endLink}
-                />
-            ))}
+            {projects.map((project, i) => {
+                const next = projects[i + 1];
+                const end: SpreadEnd | undefined = next
+                    ? {
+                          href: `#project-${next.number}`,
+                          lead: "Up next",
+                          title: next.name,
+                          note: next.tagline,
+                          world: next.world,
+                          down: true,
+                      }
+                    : last;
+
+                return (
+                    <WorldSpread
+                        key={project.number}
+                        project={project}
+                        flip={i % 2 === 1}
+                        end={end}
+                    />
+                );
+            })}
         </div>
     );
 }

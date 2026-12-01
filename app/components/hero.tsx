@@ -45,6 +45,20 @@ const socials = [
 // One width for both columns, so they can never drift apart
 const COLUMN = "md:w-[clamp(280px,26vw,400px)]";
 
+function Availability({ className = "" }: { className?: string }) {
+    return (
+        <p
+            className={`inline-flex w-fit items-center gap-2.5 rounded-full border border-ink/20 px-4 py-2 text-sm text-ink/80 ${className}`}
+        >
+            <span aria-hidden className="relative flex size-2">
+                <span className="absolute inline-flex size-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
+                <span className="relative inline-flex size-2 rounded-full bg-accent" />
+            </span>
+            Open to full-time roles and freelance work
+        </p>
+    );
+}
+
 export default function Hero() {
     return (
         <HeroBackground>
@@ -99,7 +113,8 @@ export default function Hero() {
 
                 {/* RIGHT — short positioning + social icons */}
                 <MotionMountReveal className={`hidden flex-col md:flex ${COLUMN}`} delay={0.1}>
-                    <p className="text-sm leading-6 text-ink/70">
+                    <Availability className="mb-5" />
+                    <p className="text-base leading-7 text-ink/70">
                         I build full-stack products with the weight in the systems,
                         making them fast, reliable, and easy to reason about.
                     </p>

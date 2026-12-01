@@ -14,6 +14,7 @@ import { serif, mono } from "@/app/fonts";
 import { MotionReveal, MotionStagger, MotionItem } from "./motion";
 import { useCallback, useRef, useState } from "react";
 import { useFocusTrap } from "./use-focus-trap";
+import LocalTime from "./local-time";
 
 const EMAIL = "moizlatif4137@gmail.com";
 
@@ -65,6 +66,8 @@ const contacts: {
 
 export default function Contact() {
     const [contactChoiceOpen, setContactChoiceOpen] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const copyTimer = useRef<number | undefined>(undefined);
     const dialogRef = useRef<HTMLDivElement>(null);
     const closeDialog = useCallback(() => setContactChoiceOpen(false), []);
 
@@ -135,8 +138,11 @@ export default function Contact() {
                                                         ? async () => {
                                                             try {
                                                                 await navigator.clipboard.writeText(EMAIL);
-                                                            } catch (error) {
-                                                                console.error("Unable to copy email address.", error);
+                                                                setCopied(true);
+                                                                window.clearTimeout(copyTimer.current);
+                                                                copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
+                                                            } catch {
+                                                                /* the mailto: link still opens */
                                                             }
                                                         }
                                                         : undefined
@@ -157,7 +163,7 @@ export default function Contact() {
                                                 </span>
 
                                                 <span className="hidden truncate text-xs text-paper/60 transition-colors group-hover:text-accent min-[400px]:block">
-                                                    {value}
+                                                    {label === "Email" && copied ? "Copied to clipboard" : value}
                                                 </span>
 
                                                 <FiArrowUpRight className="text-sm transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -171,38 +177,39 @@ export default function Contact() {
                 </div>
 
                 {/* FOOTER */}
-                <div className="flex shrink-0 flex-col gap-3 pb-[env(safe-area-inset-bottom)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <span
-                        className={`${mono.className} text-xs uppercase tracking-[0.2em] text-paper/60`}
+                <div className="shrink-0">
+                    <p
+                        aria-hidden
+                        className={`${serif.className} select-none overflow-hidden whitespace-nowrap pt-6 text-[clamp(4.5rem,17vw,15rem)] leading-[0.82] tracking-[-0.035em] text-paper/[0.07]`}
                     >
-                        Moiz Latif · Full-Stack Developer
-                    </span>
+                        Moiz Latif<span className="text-accent/50">.</span>
+                    </p>
 
-                    <span
-                        className={`${mono.className} text-xs uppercase tracking-[0.2em] text-paper/60`}
-                    >
-                        Islamabad · Pakistan
-                    </span>
-
-                    <div className="flex items-center gap-6">
-                        <span
-                            className={`${mono.className} text-xs uppercase tracking-[0.2em] text-paper/60`}
-                        >
-                            © {new Date().getFullYear()}
+                    <div className="flex flex-col gap-4 border-t border-paper/15 pb-[env(safe-area-inset-bottom)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-sm text-paper/70">
+                            Full-stack developer · open to roles and freelance work
                         </span>
 
-                        <a
-                            href="#top"
-                            className="group flex h-10 items-center gap-3 rounded-full border border-paper/30 pl-5 pr-1 text-xs font-medium uppercase tracking-[0.22em] text-paper transition-colors duration-300 hover:border-accent hover:bg-accent"
-                        >
-                            Back to top
-                            <span
-                                aria-hidden
-                                className="flex size-8 items-center justify-center rounded-full bg-accent text-paper transition-all duration-300 group-hover:-translate-y-0.5 group-hover:bg-paper group-hover:text-accent"
-                            >
-                                ↑
+                        <LocalTime />
+
+                        <div className="flex items-center gap-5">
+                            <span className="text-sm text-paper/70">
+                                © {new Date().getFullYear()}
                             </span>
-                        </a>
+
+                            <a
+                                href="#top"
+                                className="group flex h-11 items-center gap-3 rounded-full border border-paper/30 pl-5 pr-1.5 text-sm font-medium text-paper transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:border-accent"
+                            >
+                                Back to top
+                                <span
+                                    aria-hidden
+                                    className="flex size-8 items-center justify-center rounded-full bg-accent text-paper transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:-translate-y-0.5"
+                                >
+                                    ↑
+                                </span>
+                            </a>
+                        </div>
                     </div>
                 </div>
 

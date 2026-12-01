@@ -1,15 +1,24 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
-import { FiArrowDown, FiArrowUpRight, FiGithub } from "react-icons/fi";
+import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { serif } from "@/app/fonts";
 import type { Project } from "@/app/data/projects";
+import { groupStack } from "@/app/data/stack-layers";
 import ProjectGallery from "../project-gallery";
+import NextBand from "./next-band";
+import ProjectTabs from "./project-tabs";
 import ShotReveal from "./shot-reveal";
 
-type EndLink = { href: string; label: string };
+export type SpreadEnd = {
+    href: string;
+    lead: string;
+    title: string;
+    note?: string;
+    world: { ground: string; ink: string; accent: string; onAccent: string };
+    down?: boolean;
+};
 
 /** Background motif, drawn from what each product actually looks like. */
-function Motif({ kind }: { kind: Project["world"]["motif"] }) {
+function Motif({ kind, flip }: { kind: Project["world"]["motif"]; flip: boolean }) {
     const base = "pointer-events-none absolute inset-0";
 
     if (kind === "blueprint") {
@@ -37,10 +46,9 @@ function Motif({ kind }: { kind: Project["world"]["motif"] }) {
                 preserveAspectRatio="none"
                 fill="none"
                 stroke="var(--w-accent)"
+                style={flip ? { transform: "scaleX(-1)" } : undefined}
             >
-                {/* corner brackets */}
                 <path d="M40 110V70H80M1400 110V70H1360" strokeWidth="1.5" opacity="0.7" />
-                {/* measurement ticks down the left edge */}
                 {ticks.map((i) => (
                     <path
                         key={i}
@@ -54,9 +62,15 @@ function Motif({ kind }: { kind: Project["world"]["motif"] }) {
     }
 
     if (kind === "lime") {
+        // A whole disc, never cropped by the section: it sits behind the screenshot
+        // frame like an orb behind a window, fully inside the spread.
         return (
             <div aria-hidden className={base}>
-                <div className="absolute -right-[12vw] -top-[18vw] size-[46vw] rounded-full bg-(--w-accent)" />
+                <div
+                    className={`absolute top-[7%] size-[min(36vw,520px)] rounded-full bg-(--w-accent) ${
+                        flip ? "left-[5vw]" : "right-[5vw]"
+                    }`}
+                />
             </div>
         );
     }
@@ -69,7 +83,7 @@ function Motif({ kind }: { kind: Project["world"]["motif"] }) {
                 style={{
                     backgroundImage:
                         "radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--w-accent) 16%, transparent), transparent 70%), repeating-linear-gradient(to bottom, transparent 0, transparent 35px, color-mix(in oklab, var(--w-accent) 9%, transparent) 35px, color-mix(in oklab, var(--w-accent) 9%, transparent) 36px)",
-                    maskImage: "linear-gradient(to left, #000 20%, transparent 60%)",
+                    maskImage: `linear-gradient(to ${flip ? "right" : "left"}, #000 20%, transparent 60%)`,
                 }}
             />
         );
@@ -104,22 +118,24 @@ function Motif({ kind }: { kind: Project["world"]["motif"] }) {
 }
 
 /**
- * One project, one full spread, in that project's own world. The type voice
- * and layout are the constant frame; ground, ink, accent and motif change.
+ * One project, one full spread, in that project's own world. Odd spreads put
+ * the screenshots on the left, so the page zig-zags. The type voice and layout
+ * are the constant frame; ground, ink, accent and motif change.
  */
 export default function WorldSpread({
     project,
-    next,
-    endLink,
+    flip,
+    end,
 }: {
     project: Project;
-    next?: Project;
-    endLink?: EndLink;
+    /** Screenshots on the left, copy on the right. */
+    flip: boolean;
+    /** Band that closes the spread (painted in the next world). Omit for none. */
+    end?: SpreadEnd;
 }) {
     const w = project.world;
-    const first = project.images[0];
-    const aspect = first.width / first.height;
-    // Only wide screenshots bleed off the right edge; squarer ones sit as a whole framed object.
+    const aspect = project.frameAspect ?? project.images[0].width / project.images[0].height;
+    // Only wide screenshots bleed off the outer edge; squarer ones sit as a whole framed object.
     const bleeds = aspect >= 1.7;
 
     const vars = {
@@ -130,19 +146,35 @@ export default function WorldSpread({
         "--w-accent-text": w.accentText,
     } as CSSProperties;
 
+    const frameSide = bleeds
+        ? flip
+            ? "lg:rounded-l-none lg:border-l-0"
+            : "lg:rounded-r-none lg:border-r-0"
+        : "";
+
     return (
         <section
             id={`project-${project.number}`}
             style={vars}
             aria-labelledby={`project-${project.number}-title`}
-            className="relative flex min-h-[calc(100svh-4rem)] scroll-mt-16 flex-col overflow-clip bg-(--w-ground) text-(--w-ink)"
+            className="relative flex min-h-svh flex-col overflow-clip bg-(--w-ground) text-(--w-ink)"
         >
-            <Motif kind={w.motif} />
+            <Motif kind={w.motif} flip={flip} />
 
             <div className="relative mx-auto flex w-full max-w-[1760px] flex-1 flex-col">
-                <div className="grid flex-1 items-center gap-10 py-10 lg:grid-cols-[minmax(440px,0.44fr)_1fr] lg:gap-14 lg:py-14">
+                <div
+                    className={`grid flex-1 items-center gap-10 py-12 lg:gap-14 lg:py-16 ${
+                        flip
+                            ? "lg:grid-cols-[1fr_minmax(460px,0.44fr)]"
+                            : "lg:grid-cols-[minmax(460px,0.44fr)_1fr]"
+                    }`}
+                >
                     {/* Copy */}
-                    <div className="order-2 px-4 sm:px-8 lg:order-1 lg:pl-14 lg:pr-0">
+                    <div
+                        className={`order-2 px-4 sm:px-8 ${
+                            flip ? "lg:order-2 lg:pl-0 lg:pr-14" : "lg:order-1 lg:pl-14 lg:pr-0"
+                        }`}
+                    >
                         <h2
                             id={`project-${project.number}-title`}
                             className={`${serif.className} text-[clamp(3.25rem,5.4vw,6rem)] leading-[0.9] tracking-[-0.035em]`}
@@ -150,34 +182,23 @@ export default function WorldSpread({
                             {project.name}
                             <span className="text-(--w-accent-text)">.</span>
                         </h2>
+                        <p className="mt-3 text-sm text-(--w-ink)/65">
+                            {project.category.toLowerCase()} · {project.year}
+                        </p>
 
                         <p
-                            className={`${serif.className} mt-5 max-w-[30ch] text-[clamp(1.25rem,1.7vw,1.55rem)] leading-[1.2] tracking-[-0.01em] text-(--w-ink)/80`}
+                            className={`${serif.className} mt-6 max-w-[30ch] text-[clamp(1.25rem,1.7vw,1.55rem)] leading-[1.2] tracking-[-0.01em] text-(--w-ink)/80`}
                         >
                             {project.tagline}
                         </p>
 
-                        <ul className="mt-7 max-w-[46ch] border-t border-(--w-ink)/15">
-                            {project.built.slice(0, 3).map((item) => (
-                                <li
-                                    key={item}
-                                    className="border-b border-(--w-ink)/15 py-3 text-[15px] leading-6 text-(--w-ink)/80"
-                                >
-                                    {item}
-                                </li>
-                            ))}
-                        </ul>
-
-                        <ul className="mt-6 flex max-w-[52ch] flex-wrap gap-x-4 gap-y-1.5 text-sm font-medium text-(--w-ink)/75">
-                            {project.stack.slice(0, 8).map((tech) => (
-                                <li
-                                    key={tech}
-                                    className="before:mr-2 before:inline-block before:size-1 before:rounded-full before:bg-current before:align-middle before:opacity-40"
-                                >
-                                    {tech}
-                                </li>
-                            ))}
-                        </ul>
+                        <div className="mt-8">
+                            <ProjectTabs
+                                built={project.built}
+                                engineering={project.engineering}
+                                stack={groupStack(project.stack)}
+                            />
+                        </div>
 
                         <div className="mt-8 flex flex-wrap items-center gap-3">
                             <a
@@ -205,57 +226,46 @@ export default function WorldSpread({
                         </div>
 
                         {project.deployed && (
-                            <p className="mt-5 text-sm text-(--w-ink)/60">
-                                {project.deployed}
-                            </p>
+                            <p className="mt-5 text-sm text-(--w-ink)/60">{project.deployed}</p>
                         )}
                     </div>
 
-                    {/* Screenshots — bleed off the right edge on desktop */}
-                    <div className="order-1 min-w-0 px-4 sm:px-8 lg:order-2 lg:px-0">
-                        <ShotReveal>
+                    {/* Screenshots — bleed off the outer edge on desktop */}
+                    <div
+                        className={`order-1 min-w-0 px-4 sm:px-8 lg:px-0 ${
+                            flip ? "lg:order-1" : "lg:order-2"
+                        }`}
+                    >
+                        <ShotReveal fromRight={flip}>
                             <div
-                                className="lg:ml-0"
+                                className={flip ? "lg:mr-auto" : "lg:ml-0"}
                                 style={{ maxWidth: `calc(76svh * ${aspect.toFixed(3)})` }}
                             >
                                 <ProjectGallery
                                     images={project.images}
+                                    captions={project.captions}
+                                    aspect={aspect}
                                     name={project.name}
                                     alt={project.imageAlt}
-                                    sizes="(min-width: 1024px) 62vw, 100vw"
-                                    controlsClassName={bleeds ? "lg:pr-14" : ""}
-                                    className={`rounded-lg border border-(--w-ink)/15 shadow-[0_28px_60px_-24px_rgb(0_0_0/0.4)] ${bleeds ? "lg:rounded-r-none lg:border-r-0" : ""}`}
+                                    sizes="(min-width: 1024px) 56vw, 100vw"
+                                    stripClassName={bleeds ? (flip ? "lg:pl-14" : "lg:pr-14") : ""}
+                                    className={`rounded-lg border border-(--w-ink)/15 shadow-[0_28px_60px_-24px_rgb(0_0_0/0.4)] ${frameSide}`}
                                 />
                             </div>
                         </ShotReveal>
                     </div>
                 </div>
 
-                <div className="flex items-center justify-end px-4 pb-5 sm:px-8 lg:px-14">
-                    {next ? (
-                        <a
-                            href={`#project-${next.number}`}
-                            className="group inline-flex h-11 items-center gap-2 text-sm font-medium"
-                        >
-                            Next: {next.name}
-                            <FiArrowDown
-                                aria-hidden
-                                className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:translate-y-0.5"
-                            />
-                        </a>
-                    ) : endLink ? (
-                        <Link
-                            href={endLink.href}
-                            className="group inline-flex h-11 items-center gap-2 text-sm font-medium"
-                        >
-                            {endLink.label}
-                            <FiArrowUpRight
-                                aria-hidden
-                                className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5"
-                            />
-                        </Link>
-                    ) : null}
-                </div>
+                {end && (
+                    <NextBand
+                        href={end.href}
+                        lead={end.lead}
+                        title={end.title}
+                        note={end.note}
+                        world={end.world}
+                        down={end.down}
+                    />
+                )}
             </div>
         </section>
     );

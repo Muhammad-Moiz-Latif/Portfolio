@@ -188,14 +188,8 @@ export default function Capabilities() {
                             {layers.map((layer) => (
                                 <MotionItem
                                     key={layer.number}
-                                    className="group grid grid-cols-[28px_1fr] gap-3 border-b border-ink/15 py-4 sm:grid-cols-[34px_145px_1fr] sm:gap-5 lg:grid-cols-[34px_155px_1fr] lg:py-[clamp(0.65rem,1.55vh,1rem)]"
+                                    className="group grid grid-cols-1 gap-3 border-b border-ink/15 py-4 transition-opacity duration-300 sm:grid-cols-[170px_1fr] sm:gap-6 lg:py-[clamp(0.65rem,1.55vh,1rem)] [@media(hover:hover)]:group-hover/m:opacity-40 [@media(hover:hover)]:hover:opacity-100!"
                                 >
-                                    {/* NUMBER */}
-                                    <span
-                                        className={`${mono.className} pt-1 text-xs text-ink/60 transition-colors duration-300 group-hover:text-accent`}
-                                    >
-                                        {layer.number}
-                                    </span>
 
                                     {/* CATEGORY */}
                                     <div>
@@ -211,18 +205,21 @@ export default function Capabilities() {
                                     </div>
 
                                     {/* TOOLS */}
-                                    <ul className="col-start-2 flex min-w-0 flex-wrap content-center gap-x-4 gap-y-2 sm:col-start-auto">
+                                    <ul className="flex min-w-0 flex-wrap content-center gap-2">
                                         {layer.tools.map(({ name, Icon }) => (
-                                            <li key={name} className="flex items-center gap-1.5">
+                                            <li
+                                                key={name}
+                                                className="flex items-center gap-2 rounded-full border border-ink/15 px-3 py-1.5 transition-colors duration-200 group-hover:border-ink/30"
+                                            >
                                                 <span className="flex size-3.5 shrink-0 items-center justify-center">
                                                     {Icon ? (
-                                                        <Icon className="text-[15px] text-ink/60 transition-all duration-300 group-hover:text-accent" />
+                                                        <Icon className="text-[15px] text-ink/70 transition-colors duration-300 group-hover:text-accent" />
                                                     ) : (
                                                         <span className="size-1 rounded-full bg-ink/20 transition-colors duration-300 group-hover:bg-accent" />
                                                     )}
                                                 </span>
 
-                                                <span className="whitespace-nowrap text-xs font-medium uppercase tracking-[0.055em] text-ink/60 transition-colors duration-300 group-hover:text-ink/75">
+                                                <span className="whitespace-nowrap text-sm font-medium text-ink/80">
                                                     {name}
                                                 </span>
                                             </li>
@@ -234,11 +231,6 @@ export default function Capabilities() {
 
                         {/* SMALL FOOTNOTE */}
                         <MotionReveal delay={0.35} className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                            <span
-                                className={`${mono.className} text-xs uppercase tracking-[0.2em] text-ink/60`}
-                            >
-                                Interface · Systems · Data · Delivery
-                            </span>
 
                             <a
                                 href="#contact"

@@ -128,7 +128,7 @@ export default function Experience() {
                         <div className="mt-8 flex max-w-[420px] items-start gap-4">
                             <FiArrowDownRight className="mt-1 shrink-0 text-accent" />
 
-                            <p className="text-[15px] leading-5 text-ink/60 lg:text-sm lg:leading-6">
+                            <p className="text-[15px] leading-6 text-ink/70 lg:text-sm lg:leading-6">
                                 I&apos;m at the beginning of my professional
                                 career, but I&apos;ve spent the last few years
                                 deliberately pushing beyond tutorials and small
@@ -184,13 +184,13 @@ export default function Experience() {
                                         {m.title}
                                     </h3>
 
-                                    <p className="mt-1.5 text-xs uppercase tracking-[0.15em] text-ink/60">
+                                    <p className="mt-1.5 text-sm font-medium text-ink/65">
                                         {m.organization}
                                     </p>
 
                                     <p
                                         className={`mt-3 max-w-[520px] ${m.level === 3
-                                            ? "text-sm leading-6 text-ink/70"
+                                            ? "text-base leading-7 text-ink/75"
                                             : "text-[15px] leading-5 text-ink/60"
                                             }`}
                                     >

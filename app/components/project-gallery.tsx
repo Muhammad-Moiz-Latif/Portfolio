@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { FiChevronLeft, FiChevronRight, FiMaximize2, FiX } from "react-icons/fi";
@@ -10,87 +11,52 @@ import { useFocusTrap } from "./use-focus-trap";
 
 type ProjectGalleryProps = {
     images: StaticImageData[];
+    /** One short caption per image, same order. */
+    captions: string[];
     name: string;
     alt: string;
-    /** `sizes` hint for the inline carousel images. */
+    /** `sizes` hint for the main carousel image. */
     sizes: string;
     /** Frame aspect ratio (width / height); defaults to the first image's. */
     aspect?: number;
-    /** Extra classes for the controls row (e.g. a gutter when the frame bleeds). */
-    controlsClassName?: string;
-    /** Border colour / radius / shadow classes for the carousel frame. */
+    /** Border colour / radius / shadow classes for the main frame. */
     className?: string;
+    /** Extra classes for the filmstrip row (e.g. a gutter when the frame bleeds). */
+    stripClassName?: string;
 };
 
 const EASE_OUT = "ease-[cubic-bezier(0.23,1,0.32,1)]";
-
-const ctrlBtn = `flex size-11 items-center justify-center rounded-full border border-current/25 transition-[transform,border-color,background-color] duration-150 ${EASE_OUT} active:scale-[0.96] [@media(hover:hover)]:hover:border-current/60 [@media(hover:hover)]:hover:bg-current/10`;
 
 const lightboxBtn = `absolute z-10 flex size-11 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white/90 transition-[transform,border-color,background-color] duration-150 ${EASE_OUT} active:scale-[0.96] [@media(hover:hover)]:hover:border-white/70 [@media(hover:hover)]:hover:bg-black/70`;
 
 /** Cover when the image matches the frame; contain when it would crop badly. */
 function fitFor(img: StaticImageData, frame: number) {
     const ratio = img.width / img.height;
-    return Math.abs(ratio / frame - 1) <= 0.15
+    return Math.abs(ratio / frame - 1) <= 0.25
         ? "object-cover object-top"
         : "object-contain object-center";
 }
 
-function Dots({
-    count,
-    active,
-    onSelect,
-    light = false,
-}: {
-    count: number;
-    active: number;
-    onSelect: (index: number) => void;
-    light?: boolean;
-}) {
-    return (
-        <div className={`flex items-center ${light ? "text-white" : ""}`}>
-            {Array.from({ length: count }, (_, idx) => (
-                <button
-                    key={idx}
-                    type="button"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onSelect(idx);
-                    }}
-                    aria-label={`Go to image ${idx + 1}`}
-                    aria-current={idx === active}
-                    className="group flex h-11 items-center px-1"
-                >
-                    <span
-                        className={`block h-[3px] rounded-full bg-current transition-[width,opacity] duration-200 ${EASE_OUT} ${
-                            idx === active
-                                ? "w-7 opacity-100"
-                                : "w-3.5 opacity-30 [@media(hover:hover)]:group-hover:opacity-60"
-                        }`}
-                    />
-                </button>
-            ))}
-        </div>
-    );
-}
-
 /**
- * Image carousel with a full-screen lightbox. Only the active image and its
- * two neighbours are mounted, so off-screen screenshots aren't fetched early.
- * Controls sit below the frame so they never cover the screenshot.
+ * Screenshot gallery: a large frame plus a captioned filmstrip. Click a
+ * thumbnail (or swipe, or use the arrow keys) to change view; click the frame
+ * for the lightbox. Only the active image and its neighbours are mounted in
+ * the frame, so off-screen screenshots aren't fetched early.
  */
 export default function ProjectGallery({
     images,
+    captions,
     name,
     alt,
     sizes,
     aspect = images[0].width / images[0].height,
-    controlsClassName = "",
     className = "",
+    stripClassName = "",
 }: ProjectGalleryProps) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
     const dialogRef = useRef<HTMLDivElement>(null);
+    const swipe = useRef<{ x: number; moved: boolean } | null>(null);
 
     useFocusTrap(lightboxOpen, dialogRef);
 
@@ -118,7 +84,7 @@ export default function ProjectGallery({
         const original = document.body.style.overflow;
         document.body.style.overflow = "hidden";
 
-        const onKey = (e: KeyboardEvent) => {
+        const onKey = (e: globalThis.KeyboardEvent) => {
             if (e.key === "Escape") setLightboxOpen(false);
             if (!hasMultiple) return;
             if (e.key === "ArrowLeft") goPrev();
@@ -133,18 +99,53 @@ export default function ProjectGallery({
         };
     }, [lightboxOpen, hasMultiple, goPrev, goNext]);
 
+    const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (!hasMultiple) return;
+        if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            goPrev();
+        }
+        if (e.key === "ArrowRight") {
+            e.preventDefault();
+            goNext();
+        }
+    };
+
+    // Swipe on touch / pen: a horizontal drag changes view and suppresses the click.
+    const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType === "mouse") return;
+        swipe.current = { x: e.clientX, moved: false };
+    };
+    const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+        const s = swipe.current;
+        swipe.current = null;
+        if (!s || !hasMultiple) return;
+        const dx = e.clientX - s.x;
+        if (Math.abs(dx) > 48) {
+            s.moved = true;
+            if (dx < 0) goNext();
+            else goPrev();
+            // Swallow the click that follows a swipe.
+            const stop = (ev: Event) => ev.stopPropagation();
+            window.addEventListener("click", stop, { capture: true, once: true });
+            window.setTimeout(() => window.removeEventListener("click", stop, true), 0);
+        }
+    };
+
     return (
         <>
-            <div className="w-full">
+            <div className="w-full" onKeyDown={onKeyDown}>
                 <div
                     className={`relative w-full overflow-hidden ${className}`}
-                    style={{ aspectRatio: aspect }}
+                    style={{ aspectRatio: aspect, touchAction: "pan-y" }}
+                    onPointerDown={onPointerDown}
+                    onPointerUp={onPointerUp}
                 >
                     {/* Clickable layer — opens the lightbox */}
                     <button
                         type="button"
                         onClick={() => setLightboxOpen(true)}
-                        aria-label={`Open ${name} image ${activeIndex + 1} in full view`}
+                        aria-label={`Open ${name}: ${captions[activeIndex]} in full view`}
                         className="absolute inset-0 z-0 cursor-zoom-in"
                     >
                         <span className="sr-only">Enlarge image</span>
@@ -155,14 +156,16 @@ export default function ProjectGallery({
                             isNear(idx) ? (
                                 <div
                                     key={idx}
-                                    className={`absolute inset-0 transition-opacity duration-300 ${EASE_OUT} ${
-                                        idx === activeIndex ? "opacity-100" : "opacity-0"
+                                    className={`absolute inset-0 transition-[opacity,transform] duration-300 ${EASE_OUT} ${
+                                        idx === activeIndex
+                                            ? "scale-100 opacity-100"
+                                            : "scale-[1.015] opacity-0"
                                     }`}
                                     aria-hidden={idx !== activeIndex}
                                 >
                                     <Image
                                         src={img}
-                                        alt={`${alt} — view ${idx + 1}`}
+                                        alt={`${alt} — ${captions[idx]}`}
                                         fill
                                         sizes={sizes}
                                         className={fitFor(img, aspect)}
@@ -183,35 +186,48 @@ export default function ProjectGallery({
                 </div>
 
                 {hasMultiple && (
-                    <div className={`mt-2 flex items-center justify-between gap-4 ${controlsClassName}`}>
-                        <span className="sr-only" aria-live="polite">
-                            Image {activeIndex + 1} of {count}
-                        </span>
+                    <div className={`mt-4 ${stripClassName}`}>
+                        <p
+                            className="mb-2.5 text-sm font-medium"
+                            aria-live="polite"
+                        >
+                            {captions[activeIndex]}
+                        </p>
 
-                        <Dots
-                            count={count}
-                            active={activeIndex}
-                            onSelect={setActiveIndex}
-                        />
-
-                        <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={goPrev}
-                                aria-label="Previous image"
-                                className={ctrlBtn}
-                            >
-                                <FiChevronLeft className="text-lg" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={goNext}
-                                aria-label="Next image"
-                                className={ctrlBtn}
-                            >
-                                <FiChevronRight className="text-lg" />
-                            </button>
-                        </div>
+                        <ul
+                            className="grid gap-2"
+                            style={{
+                                gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
+                            }}
+                        >
+                            {images.map((img, idx) => {
+                                const on = idx === activeIndex;
+                                return (
+                                    <li key={idx}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveIndex(idx)}
+                                            aria-label={`Show ${captions[idx]}`}
+                                            aria-current={on}
+                                            style={{ aspectRatio: aspect }}
+                                            className={`group relative block min-h-11 w-full overflow-hidden rounded-md outline-2 outline-offset-2 transition-[opacity,outline-color,transform] duration-200 ${EASE_OUT} active:scale-[0.97] ${
+                                                on
+                                                    ? "opacity-100 outline outline-current"
+                                                    : "opacity-60 outline outline-transparent [@media(hover:hover)]:hover:opacity-100"
+                                            }`}
+                                        >
+                                            <Image
+                                                src={img}
+                                                alt=""
+                                                fill
+                                                sizes="180px"
+                                                className="object-cover object-top"
+                                            />
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </div>
                 )}
             </div>
@@ -297,7 +313,7 @@ export default function ProjectGallery({
                                         >
                                             <Image
                                                 src={img}
-                                                alt={`${alt} — enlarged view ${idx + 1}`}
+                                                alt={`${alt} — ${captions[idx]}, enlarged`}
                                                 fill
                                                 sizes="100vw"
                                                 className="object-contain"
@@ -308,16 +324,9 @@ export default function ProjectGallery({
                                 )}
                             </div>
 
-                            {hasMultiple && (
-                                <div className="mt-2 flex justify-center">
-                                    <Dots
-                                        light
-                                        count={count}
-                                        active={activeIndex}
-                                        onSelect={setActiveIndex}
-                                    />
-                                </div>
-                            )}
+                            <p className="mt-3 text-center text-sm text-white/80">
+                                {captions[activeIndex]}
+                            </p>
                         </m.div>
                     </m.div>
                 )}

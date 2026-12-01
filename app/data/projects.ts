@@ -21,6 +21,10 @@ import axion_3 from "@/app/assets/axion-03.webp";
 import axion_4 from "@/app/assets/axion-04.webp";
 import axion_5 from "@/app/assets/axion-05.webp";
 import movielyzer_1 from "@/app/assets/movielyzer-01.webp";
+import movielyzer_2 from "@/app/assets/movielyzer-02.webp";
+import movielyzer_3 from "@/app/assets/movielyzer-03.webp";
+import movielyzer_4 from "@/app/assets/movielyzer-04.webp";
+import movielyzer_5 from "@/app/assets/movielyzer-05.webp";
 
 
 /** Each project is shown in its own world, sampled from what it shipped. */
@@ -52,6 +56,10 @@ export type Project = {
     href: string;
     github: string;
     images: StaticImageData[];
+    /** One short caption per image, same order. */
+    captions: string[];
+    /** Frame ratio (w/h) when the screenshots differ; defaults to the first image. */
+    frameAspect?: number;
     imageAlt: string;
     accentLabel: string;
     world: World;
@@ -89,19 +97,7 @@ export const projects: Project[] = [
             "PostgreSQL persists the final source of truth while TanStack Query reconciles client state after real-time updates.",
         ],
 
-        stack: [
-            "React",
-            "TypeScript",
-            "React Query",
-            "React Router",
-            "Zustand",
-            "Socket.io",
-            "Redis",
-            "BullMQ",
-            "PostgreSQL",
-            "Drizzle ORM",
-            "Docker",
-        ],
+        stack: ["React","TypeScript","Redux Toolkit","Zustand","React Query","React Router","Tailwind CSS","WebSockets","Socket.io","Redis","BullMQ","PostgreSQL","Drizzle ORM","Docker","Resend","Cloudflare"],
 
         deployed: "Frontend on Vercel · Backend on Render",
 
@@ -109,6 +105,7 @@ export const projects: Project[] = [
         github: "https://github.com/Muhammad-Moiz-Latif/DevFlow",
 
         images: [devflow_1, devflow_2, devflow_3, devflow_4, devflow_5],
+        captions: ["Landing","Kanban board","Issue drawer","Dashboard","My issues"],
         imageAlt: "DevFlow real-time project management workspace",
 
         accentLabel: "REAL-TIME SYSTEM",
@@ -155,16 +152,7 @@ export const projects: Project[] = [
             "Cloudinary separates product-media storage from application data.",
         ],
 
-        stack: [
-            "React",
-            "Redux Toolkit",
-            "Vite",
-            "JWT",
-            "PostgreSQL",
-            "Prisma",
-            "Stripe",
-            "Cloudinary",
-        ],
+        stack: ["React","Redux Toolkit","Vite","Express","REST APIs","JWT","Google OAuth","PostgreSQL","Prisma","Stripe","Cloudinary"],
 
         deployed: "Frontend on Vercel · Backend on Railway",
 
@@ -172,6 +160,7 @@ export const projects: Project[] = [
         github: "https://github.com/Muhammad-Moiz-Latif/Gizmo",
 
         images: [gizmo_1, gizmo_2, gizmo_3, gizmo_4, gizmo_5],
+        captions: ["Home","Categories","Product page","Deal of the day","Contact"],
         imageAlt: "Gizmo technology marketplace storefront",
 
         accentLabel: "FULL-STACK COMMERCE",
@@ -218,17 +207,7 @@ export const projects: Project[] = [
             "Protected routes and backend access control separate public discovery from authenticated actions.",
         ],
 
-        stack: [
-            "React",
-            "TypeScript",
-            "React Query",
-            "React Router",
-            "Redux Toolkit",
-            "PostgreSQL",
-            "Drizzle ORM",
-            "JWT",
-            "Cloudflare",
-        ],
+        stack: ["React","TypeScript","Redux Toolkit","React Query","React Router","Tailwind CSS","REST APIs","JWT","Google OAuth","PostgreSQL","Drizzle ORM","Prisma","Cloudflare","Nodemailer"],
 
         deployed: "Frontend on Vercel · Backend on Render",
 
@@ -236,6 +215,8 @@ export const projects: Project[] = [
         github: "https://github.com/Muhammad-Moiz-Latif/postvault",
 
         images: [postvault_1, postvault_2, postvault_3, postvault_4, postvault_5],
+        captions: ["Landing","Main feed","Featured stories","Post detail","Sign in"],
+        frameAspect: 2.2,
         imageAlt: "PostVault social publishing platform",
 
         accentLabel: "SOCIAL APPLICATION",
@@ -281,19 +262,13 @@ export const projects: Project[] = [
             "The interface treats typography, spacing, imagery and motion as one cohesive visual system.",
         ],
 
-        stack: [
-            "Next.js",
-            "React",
-            "TypeScript",
-            "Tailwind CSS",
-            "Framer Motion",
-            "Radix UI",
-        ],
+        stack: ["Next.js","React","TypeScript","Tailwind CSS","Framer Motion","Radix UI"],
 
         href: "https://axion-two-beige.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/Axion",
 
         images: [axion_1, axion_2, axion_3, axion_4, axion_5],
+        captions: ["Hero","Services","Testimonials","Pricing","Performance principles"],
 
         imageAlt: "Axion premium fitness experience",
 
@@ -341,20 +316,13 @@ export const projects: Project[] = [
             "The frontend is structured as a product surface ready to connect with a real search backend.",
         ],
 
-        stack: [
-            "React",
-            "TypeScript",
-            "Vite",
-            "React Router",
-            "Tailwind CSS",
-            "Framer Motion",
-            "Radix UI",
-        ],
+        stack: ["React","TypeScript","Vite","React Router","Tailwind CSS","Framer Motion","Radix UI"],
 
         href: "https://movielyzer.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/movielyzer",
 
-        images: [movielyzer_1],
+        images: [movielyzer_1, movielyzer_2, movielyzer_3, movielyzer_4, movielyzer_5],
+        captions: ["Search","Features","How it works","Pricing","Sign in"],
 
         imageAlt: "Movielyzer AI video discovery experience",
 
