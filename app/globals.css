@@ -8,21 +8,6 @@
   --accent: #C56A4A;
 }
 
-/* .light {
-  --paper: #F4F3F0;
-  --surface: #E1DFDA;
-  --ink: #171717;
-  --muted: #716F6A;
-  --accent: #B85A3C;
-}
-
-.dark {
- --paper: #11110F;
-  --surface: #242320;
-  --ink: #F2EEE6;
-  --muted: #9A958B;
-  --accent: #C56A4A;
-} */
 
 @theme inline {
   --color-paper: var(--paper);
