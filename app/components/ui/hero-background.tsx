@@ -1,5 +1,5 @@
 import Image from "next/image";
-import moiz from "@/app/assets/moiz-pic.png";
+import moiz from "@/app/assets/moiz-pic.webp";
 import { oswald } from "@/app/fonts";
 import { MotionScale } from "../motion";
 
