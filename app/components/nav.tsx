@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -21,14 +21,20 @@ export default function NavBar() {
     const router = useRouter();
 
     const [menuOpen, setMenuOpen] = useState(false);
-    const [mounted, setMounted] = useState(false);
 
-    useEffect(() => setMounted(true), []);
+    // false on the server / during hydration, true on the client (the portal needs document.body)
+    const mounted = useSyncExternalStore(
+        () => () => {},
+        () => true,
+        () => false,
+    );
 
-    // Close the menu whenever the route changes
-    useEffect(() => {
+    // Close the menu whenever the route changes (adjust state during render, not in an effect)
+    const [prevPathname, setPrevPathname] = useState(pathname);
+    if (pathname !== prevPathname) {
+        setPrevPathname(pathname);
         setMenuOpen(false);
-    }, [pathname]);
+    }
 
     // Escape to close + lock page scroll while open
     useEffect(() => {
