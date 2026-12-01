@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { usePathname, useRouter } from "next/navigation";
 import { FiStar, FiX, FiArrowUpRight } from "react-icons/fi";
 import { mono, serif } from "@/app/fonts";
+import { useFocusTrap } from "./use-focus-trap";
 
 const links = [
     { label: "About", href: "/#about" },
@@ -21,14 +23,23 @@ export default function NavBar() {
     const router = useRouter();
 
     const [menuOpen, setMenuOpen] = useState(false);
-    const [mounted, setMounted] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => setMounted(true), []);
+    useFocusTrap(menuOpen, menuRef);
 
-    // Close the menu whenever the route changes
-    useEffect(() => {
+    // false on the server / during hydration, true on the client (the portal needs document.body)
+    const mounted = useSyncExternalStore(
+        () => () => {},
+        () => true,
+        () => false,
+    );
+
+    // Close the menu whenever the route changes (adjust state during render, not in an effect)
+    const [prevPathname, setPrevPathname] = useState(pathname);
+    if (pathname !== prevPathname) {
+        setPrevPathname(pathname);
         setMenuOpen(false);
-    }, [pathname]);
+    }
 
     // Escape to close + lock page scroll while open
     useEffect(() => {
@@ -119,7 +130,7 @@ export default function NavBar() {
     };
 
     return (
-        <motion.header
+        <m.header
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
@@ -197,13 +208,15 @@ export default function NavBar() {
                 createPortal(
                     <AnimatePresence>
                         {menuOpen && (
-                            <motion.div
+                            <m.div
                                 key="mobile-menu"
                                 id="mobile-menu"
+                                ref={menuRef}
+                                tabIndex={-1}
                                 role="dialog"
                                 aria-modal="true"
                                 aria-label="Site menu"
-                                className="fixed inset-0 z-[90] md:hidden"
+                                className="fixed inset-0 z-[90] outline-none md:hidden"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
@@ -213,12 +226,13 @@ export default function NavBar() {
                                 <button
                                     type="button"
                                     aria-label="Close menu"
+                                    tabIndex={-1}
                                     onClick={() => setMenuOpen(false)}
                                     className="absolute inset-0 h-full w-full cursor-default bg-ink/55 backdrop-blur-md"
                                 />
 
                                 {/* Panel */}
-                                <motion.div
+                                <m.div
                                     className="absolute right-4 top-4 w-[min(88vw,340px)] border border-ink/15 bg-paper text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
                                     initial={{ opacity: 0, y: -10, scale: 0.98 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -240,6 +254,7 @@ export default function NavBar() {
                                             type="button"
                                             onClick={() => setMenuOpen(false)}
                                             aria-label="Close menu"
+                                            data-autofocus
                                             className="flex size-10 items-center justify-center rounded-full border border-ink/25 text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
                                         >
                                             <FiX className="text-lg" />
@@ -299,12 +314,12 @@ export default function NavBar() {
 
                                         <FiArrowUpRight className="text-sm" />
                                     </a>
-                                </motion.div>
-                            </motion.div>
+                                </m.div>
+                            </m.div>
                         )}
                     </AnimatePresence>,
                     document.body,
                 )}
-        </motion.header>
+        </m.header>
     );
 }

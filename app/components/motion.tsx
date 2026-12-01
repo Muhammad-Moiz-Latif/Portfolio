@@ -1,15 +1,21 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import {
-    motion,
+    LazyMotion,
     MotionConfig,
     useReducedMotion,
     useScroll,
     useTransform,
     type HTMLMotionProps,
 } from "motion/react";
+import * as m from "motion/react-m";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
+
+// Animation features are fetched as a separate chunk after first paint.
+const loadFeatures = () =>
+    import("./motion-features").then((mod) => mod.default);
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -31,7 +37,11 @@ export const fadeIn = {
 type RevealProps = HTMLMotionProps<"div"> & { delay?: number };
 
 export function MotionProvider({ children }: { children: ReactNode }) {
-    return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+    return (
+        <LazyMotion features={loadFeatures} strict>
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        </LazyMotion>
+    );
 }
 
 export function MotionReveal({
@@ -41,7 +51,7 @@ export function MotionReveal({
     ...props
 }: RevealProps) {
     return (
-        <motion.div
+        <m.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
@@ -51,7 +61,7 @@ export function MotionReveal({
             {...props}
         >
             {children}
-        </motion.div>
+        </m.div>
     );
 }
 
@@ -62,7 +72,7 @@ export function MotionMountReveal({
     ...props
 }: RevealProps) {
     return (
-        <motion.div
+        <m.div
             initial="hidden"
             animate="visible"
             variants={fadeUp}
@@ -71,7 +81,7 @@ export function MotionMountReveal({
             {...props}
         >
             {children}
-        </motion.div>
+        </m.div>
     );
 }
 
@@ -81,7 +91,7 @@ export function MotionStagger({
     ...props
 }: HTMLMotionProps<"div">) {
     return (
-        <motion.div
+        <m.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
@@ -93,7 +103,7 @@ export function MotionStagger({
             {...props}
         >
             {children}
-        </motion.div>
+        </m.div>
     );
 }
 
@@ -103,14 +113,14 @@ export function MotionItem({
     ...props
 }: HTMLMotionProps<"div">) {
     return (
-        <motion.div
+        <m.div
             variants={fadeUp}
             transition={revealTransition}
             className={className}
             {...props}
         >
             {children}
-        </motion.div>
+        </m.div>
     );
 }
 
@@ -120,14 +130,14 @@ export function MotionListItem({
     ...props
 }: HTMLMotionProps<"li">) {
     return (
-        <motion.li
+        <m.li
             variants={fadeUp}
             transition={revealTransition}
             className={className}
             {...props}
         >
             {children}
-        </motion.li>
+        </m.li>
     );
 }
 
@@ -141,7 +151,7 @@ export function MotionScale({
     ...props
 }: HTMLMotionProps<"div">) {
     return (
-        <motion.div
+        <m.div
             initial={{ scale: 0.97 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.6, ease: EASE }}
@@ -149,7 +159,7 @@ export function MotionScale({
             {...props}
         >
             {children}
-        </motion.div>
+        </m.div>
     );
 }
 
@@ -215,7 +225,7 @@ export function MotionRoutePath({
             </svg>
 
             {/* Drawn route, revealed by scroll */}
-            <motion.svg
+            <m.svg
                 {...svgProps}
                 style={{ clipPath: reduceMotion ? "none" : clipPath }}
             >
@@ -239,33 +249,65 @@ export function MotionRoutePath({
                     className="stroke-accent"
                     strokeWidth={2}
                 />
-            </motion.svg>
+            </m.svg>
         </div>
     );
 }
 
+/**
+ * Copies the address to the clipboard and confirms it ("Email copied").
+ * If the clipboard isn't available it falls back to a normal mailto: link,
+ * so the click is never a silent no-op.
+ */
 export function CopyEmailLink({
     email,
     children,
     onCopy,
+    className,
     ...props
 }: {
     email: string;
     children: ReactNode;
     onCopy?: () => void;
 } & AnchorHTMLAttributes<HTMLAnchorElement>) {
-    const copyEmail = async () => {
+    const [copied, setCopied] = useState(false);
+    const timer = useRef<number | undefined>(undefined);
+
+    useEffect(() => () => window.clearTimeout(timer.current), []);
+
+    const copyEmail = async (event: MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault();
+
         try {
             await navigator.clipboard.writeText(email);
             onCopy?.();
-        } catch (error) {
-            console.error("Unable to copy email address.", error);
+            setCopied(true);
+            window.clearTimeout(timer.current);
+            timer.current = window.setTimeout(() => setCopied(false), 1800);
+        } catch {
+            window.location.href = `mailto:${email}`;
         }
     };
 
     return (
-        <a href={`mailto:${email}`} onClick={copyEmail} {...props}>
+        <a
+            href={`mailto:${email}`}
+            onClick={copyEmail}
+            className={`relative ${className ?? ""}`}
+            {...props}
+        >
             {children}
+            <span
+                role="status"
+                aria-live="polite"
+                className={
+                    copied
+                        ? "pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-accent"
+                        : "sr-only"
+                }
+            >
+                {copied ? "Email copied" : ""}
+            </span>
         </a>
     );
 }
@@ -282,7 +324,7 @@ export function MotionMilestone({
     ...props
 }: HTMLMotionProps<"li">) {
     return (
-        <motion.li
+        <m.li
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.1, margin: "0px 0px -28% 0px" }}
@@ -292,6 +334,6 @@ export function MotionMilestone({
             {...props}
         >
             {children}
-        </motion.li>
+        </m.li>
     );
 }

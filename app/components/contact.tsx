@@ -12,7 +12,8 @@ import { FaXTwitter } from "react-icons/fa6";
 import type { IconType } from "react-icons";
 import { serif, mono } from "@/app/fonts";
 import { MotionReveal, MotionStagger, MotionItem } from "./motion";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useFocusTrap } from "./use-focus-trap";
 
 const EMAIL = "moizlatif4137@gmail.com";
 
@@ -64,6 +65,10 @@ const contacts: {
 
 export default function Contact() {
     const [contactChoiceOpen, setContactChoiceOpen] = useState(false);
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const closeDialog = useCallback(() => setContactChoiceOpen(false), []);
+
+    useFocusTrap(contactChoiceOpen, dialogRef, closeDialog);
 
     return (
         <section
@@ -209,7 +214,7 @@ export default function Contact() {
                         </span>
 
                         <a
-                            href="#"
+                            href="#top"
                             className="group flex h-10 items-center gap-3 rounded-full border border-paper/30 pl-5 pr-1 text-[10px] font-medium uppercase tracking-[0.22em] text-paper transition-colors duration-300 hover:border-accent hover:bg-accent"
                         >
                             Back to top
@@ -229,7 +234,9 @@ export default function Contact() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="contact-choice-title"
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
+                        ref={dialogRef}
+                        tabIndex={-1}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 outline-none"
                         onClick={() => setContactChoiceOpen(false)}
                     >
                         <div
@@ -254,6 +261,7 @@ export default function Contact() {
                                     type="button"
                                     onClick={() => setContactChoiceOpen(false)}
                                     aria-label="Close contact options"
+                                    data-autofocus
                                     className="text-paper/50 transition-colors hover:text-paper"
                                 >
                                     ×
