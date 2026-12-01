@@ -87,6 +87,7 @@ export default function WorkRail({ projects }: { projects: RailProject[] }) {
                 </ul>
 
                 <Link
+                    id="work-cta"
                     href="/#contact"
                     className="inline-flex h-11 shrink-0 items-center rounded-full bg-(--w-ink) px-4 text-sm font-semibold text-(--w-ground) transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] lg:ml-auto"
                 >

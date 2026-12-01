@@ -148,12 +148,6 @@ export default function ProjectGallery({
                         className="absolute inset-0 z-0 cursor-zoom-in"
                     >
                         <span className="sr-only">Enlarge image</span>
-                        <span
-                            aria-hidden
-                            className="absolute bottom-2 right-2 hidden items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white [@media(hover:none)]:flex"
-                        >
-                            <FiMaximize2 /> Enlarge
-                        </span>
                     </button>
 
                     <div className="pointer-events-none absolute inset-0">
@@ -178,6 +172,14 @@ export default function ProjectGallery({
                             ) : null,
                         )}
                     </div>
+
+                    {/* Touch devices have no zoom cursor, so say what a tap does */}
+                    <span
+                        aria-hidden
+                        className="pointer-events-none absolute bottom-2 right-2 z-10 hidden items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white [@media(hover:none)]:flex"
+                    >
+                        <FiMaximize2 /> Enlarge
+                    </span>
                 </div>
 
                 {hasMultiple && (

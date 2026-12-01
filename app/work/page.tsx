@@ -23,15 +23,6 @@ export default function WorkPage() {
                             live site and the source one click away.
                         </p>
                     </div>
-
-                    <Link
-                        id="work-cta"
-                        href="/#contact"
-                        className="group inline-flex h-12 w-fit shrink-0 items-center gap-3 rounded-full bg-accent pl-6 pr-5 text-sm font-semibold text-paper transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
-                    >
-                        Start a conversation
-                        <FiArrowUpRight aria-hidden className="text-lg" />
-                    </Link>
                 </MotionMountReveal>
             </section>
 

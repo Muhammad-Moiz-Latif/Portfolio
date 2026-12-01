@@ -39,8 +39,7 @@ function Motif({ kind }: { kind: Project["world"]["motif"] }) {
                 stroke="var(--w-accent)"
             >
                 {/* corner brackets */}
-                <path d="M40 110V70H80M1400 110V70H1360M40 860V900M1400 860V900" strokeWidth="1.5" opacity="0.7" />
-                <path d="M40 840V880H80M1400 840V880H1360" strokeWidth="1.5" opacity="0.7" />
+                <path d="M40 110V70H80M1400 110V70H1360" strokeWidth="1.5" opacity="0.7" />
                 {/* measurement ticks down the left edge */}
                 {ticks.map((i) => (
                     <path
@@ -69,7 +68,8 @@ function Motif({ kind }: { kind: Project["world"]["motif"] }) {
                 className={base}
                 style={{
                     backgroundImage:
-                        "radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--w-accent) 16%, transparent), transparent 70%), repeating-linear-gradient(to bottom, transparent 0, transparent 35px, color-mix(in oklab, var(--w-accent) 14%, transparent) 35px, color-mix(in oklab, var(--w-accent) 14%, transparent) 36px)",
+                        "radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--w-accent) 16%, transparent), transparent 70%), repeating-linear-gradient(to bottom, transparent 0, transparent 35px, color-mix(in oklab, var(--w-accent) 9%, transparent) 35px, color-mix(in oklab, var(--w-accent) 9%, transparent) 36px)",
+                    maskImage: "linear-gradient(to left, #000 20%, transparent 60%)",
                 }}
             />
         );
@@ -168,9 +168,14 @@ export default function WorldSpread({
                             ))}
                         </ul>
 
-                        <ul className="mt-6 flex max-w-[52ch] flex-wrap gap-x-5 gap-y-1.5 text-sm font-medium text-(--w-ink)/75">
+                        <ul className="mt-6 flex max-w-[52ch] flex-wrap gap-x-4 gap-y-1.5 text-sm font-medium text-(--w-ink)/75">
                             {project.stack.slice(0, 8).map((tech) => (
-                                <li key={tech}>{tech}</li>
+                                <li
+                                    key={tech}
+                                    className="before:mr-2 before:inline-block before:size-1 before:rounded-full before:bg-current before:align-middle before:opacity-40"
+                                >
+                                    {tech}
+                                </li>
                             ))}
                         </ul>
 
