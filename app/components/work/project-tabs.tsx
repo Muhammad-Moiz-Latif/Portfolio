@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { FiCheck, FiChevronRight } from "react-icons/fi";
 import type { StackGroup } from "@/app/data/stack-layers";
+import { TECH_ICONS } from "@/app/data/tech-icons";
 
 type Props = {
     built: string[];
@@ -112,14 +113,18 @@ export default function ProjectTabs({ built, engineering, stack, deployed }: Pro
                         <div key={group.layer} className="grid gap-1.5 sm:grid-cols-[6.5rem_1fr] sm:items-baseline">
                             <p className="text-sm font-semibold text-(--w-ink)/60">{group.layer}</p>
                             <ul className="flex flex-wrap gap-1.5">
-                                {group.items.map((tech) => (
-                                    <li
-                                        key={tech}
-                                        className="rounded-full border border-(--w-ink)/25 px-2.5 py-0.5 text-[13px] font-medium text-(--w-ink)/90 tall:px-3 tall:py-1 tall:text-sm"
-                                    >
-                                        {tech}
-                                    </li>
-                                ))}
+                                {group.items.map((tech) => {
+                                    const Icon = TECH_ICONS[tech];
+                                    return (
+                                        <li
+                                            key={tech}
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-(--w-ink)/25 px-2.5 py-0.5 text-[13px] font-medium text-(--w-ink)/90 tall:px-3 tall:py-1 tall:text-sm"
+                                        >
+                                            {Icon && <Icon aria-hidden className="size-3.5 shrink-0 text-(--w-accent-text)" />}
+                                            {tech}
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         </div>
                     ))}

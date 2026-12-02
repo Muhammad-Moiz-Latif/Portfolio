@@ -291,6 +291,7 @@ export const projects: Project[] = [
         href: "https://axion-two-beige.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/Axion",
 
+        frameAspect: 1.85,
         images: [axion_1, axion_2, axion_3, axion_4, axion_5],
         captions: ["Hero","Services","Testimonials","Pricing","Performance principles"],
 
@@ -350,6 +351,7 @@ export const projects: Project[] = [
         href: "https://movielyzer.vercel.app",
         github: "https://github.com/Muhammad-Moiz-Latif/movielyzer",
 
+        frameAspect: 1.8,
         images: [movielyzer_1, movielyzer_2, movielyzer_3, movielyzer_4, movielyzer_5],
         captions: ["Search","Features","How it works","Pricing","Sign in"],
 
