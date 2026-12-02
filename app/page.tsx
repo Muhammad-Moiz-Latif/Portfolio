@@ -30,7 +30,7 @@ const personJsonLd = {
 export default function Home() {
   return (
     <main
-      className={`flex min-h-dvh flex-col overflow-x-hidden bg-paper text-ink ${archivo.className}`}
+      className={`flex min-h-dvh flex-col overflow-x-clip bg-paper text-ink ${archivo.className}`}
     >
       <script
         type="application/ld+json"

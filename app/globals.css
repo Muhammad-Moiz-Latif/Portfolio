@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
+/* Laptop screens (~1366x640 viewport) are the baseline; taller screens get roomier type. */
+@custom-variant tall (@media (min-height: 780px));
+
 :root {
   --paper: #11110F;
   --surface: #242320;
   --ink: #EDE9E0;
   --muted: #918C83;
   --accent: #C56A4A;
+  --nav-h: 89px;
 }
 
 
@@ -30,7 +34,50 @@ body {
   }
 }
 
+/* Hero: the name lifts into place and the arch rises behind the portrait, once. */
+@keyframes hero-rise {
+  from { transform: translateY(0.16em); opacity: 0; }
+}
+
+@keyframes hero-arch {
+  from { transform: translateY(14%); opacity: 0; }
+}
+
+@keyframes hero-wire {
+  to { stroke-dashoffset: -48; }
+}
+
+.hero-rise {
+  animation: hero-rise 0.8s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+.hero-arch {
+  animation: hero-arch 1s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+.hero-wire {
+  animation: hero-wire 1.6s linear infinite;
+}
+
+/* The name seen "from underneath": drafting hatch instead of solid ink. */
+.hero-hatch {
+  color: transparent;
+  background-image: repeating-linear-gradient(135deg, var(--accent) 0 1.5px, transparent 1.5px 7px);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-arch {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

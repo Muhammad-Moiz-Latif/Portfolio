@@ -147,7 +147,7 @@ export default function NavBar() {
                 <div className="flex items-center gap-6">
                     <Link
                         href="/"
-                        className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.16em] text-ink transition-colors duration-300 hover:text-accent md:text-xs md:tracking-[0.28em]"
+                        className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-ink transition-colors duration-300 hover:text-accent md:text-xs md:tracking-[0.28em]"
                     >
                         M. Moiz Latif
                     </Link>
@@ -157,7 +157,7 @@ export default function NavBar() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Star this portfolio on GitHub"
-                        className="group hidden items-center gap-2 text-[10px] font-medium uppercase tracking-[0.24em] text-muted transition-colors duration-300 hover:text-accent md:flex"
+                        className="group hidden items-center gap-2 text-xs font-medium uppercase tracking-[0.24em] text-muted transition-colors duration-300 hover:text-accent md:flex"
                     >
                         <FiStar className="text-[12px] transition-transform duration-300 group-hover:rotate-[72deg] group-hover:fill-current" />
 
@@ -166,7 +166,7 @@ export default function NavBar() {
                 </div>
 
                 {/* CENTER — Positioning */}
-                <p className="hidden text-[11px] uppercase tracking-[0.28em] text-muted lg:block lg:text-xs">
+                <p className="hidden text-xs uppercase tracking-[0.28em] text-muted lg:block lg:text-xs">
                     Full-Stack · Systems · Islamabad
                 </p>
 
@@ -192,7 +192,7 @@ export default function NavBar() {
                         aria-label="Open menu"
                         aria-expanded={menuOpen}
                         aria-controls="mobile-menu"
-                        className="group flex h-10 items-center gap-3 rounded-full border border-ink/25 pl-4 pr-3.5 text-[10px] font-medium uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
+                        className="group flex h-11 items-center gap-3 rounded-full border border-ink/25 pl-4 pr-3.5 text-xs font-medium uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
                     >
                         Menu
                         <span aria-hidden className="flex flex-col gap-[3px]">
@@ -245,7 +245,7 @@ export default function NavBar() {
                                     {/* Panel header */}
                                     <div className="flex items-center justify-between border-b border-ink/15 px-5 py-4">
                                         <span
-                                            className={`${mono.className} text-[9px] uppercase tracking-[0.25em] text-ink/45`}
+                                            className={`${mono.className} text-xs uppercase tracking-[0.25em] text-ink/60`}
                                         >
                                             Menu
                                         </span>
@@ -255,7 +255,7 @@ export default function NavBar() {
                                             onClick={() => setMenuOpen(false)}
                                             aria-label="Close menu"
                                             data-autofocus
-                                            className="flex size-10 items-center justify-center rounded-full border border-ink/25 text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
+                                            className="flex size-11 items-center justify-center rounded-full border border-ink/25 text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
                                         >
                                             <FiX className="text-lg" />
                                         </button>
@@ -281,7 +281,7 @@ export default function NavBar() {
                                                 >
                                                     <span className="flex items-baseline gap-4">
                                                         <span
-                                                            className={`${mono.className} text-[9px] text-ink/30 transition-colors group-hover:text-accent`}
+                                                            className={`${mono.className} text-xs text-ink/60 transition-colors group-hover:text-accent`}
                                                         >
                                                             {String(i + 1).padStart(2, "0")}
                                                         </span>
@@ -293,7 +293,7 @@ export default function NavBar() {
                                                         </span>
                                                     </span>
 
-                                                    <FiArrowUpRight className="text-lg text-ink/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                                                    <FiArrowUpRight className="text-lg text-ink/60 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
                                                 </Link>
                                             </li>
                                         ))}
@@ -305,7 +305,7 @@ export default function NavBar() {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         onClick={() => setMenuOpen(false)}
-                                        className="group flex items-center justify-between px-5 py-4 text-[10px] font-medium uppercase tracking-[0.22em] text-ink/70 transition-colors duration-300 hover:text-accent"
+                                        className="group flex items-center justify-between px-5 py-4 text-xs font-medium uppercase tracking-[0.22em] text-ink/70 transition-colors duration-300 hover:text-accent"
                                     >
                                         <span className="flex items-center gap-2.5">
                                             <FiStar className="text-[13px] transition-transform duration-300 group-hover:rotate-[72deg] group-hover:fill-current" />

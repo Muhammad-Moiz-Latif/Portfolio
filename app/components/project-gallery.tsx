@@ -2,72 +2,64 @@
 
 import Image from "next/image";
 import type { StaticImageData } from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useFocusTrap } from "./use-focus-trap";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiMaximize2, FiX } from "react-icons/fi";
+import { useFocusTrap } from "./use-focus-trap";
 
 type ProjectGalleryProps = {
     images: StaticImageData[];
+    /** One short name per image, same order. Used for accessible labels only. */
+    captions: string[];
     name: string;
     alt: string;
-    /** `sizes` hint for the inline carousel images. */
+    /** `sizes` hint for the main carousel image. */
     sizes: string;
-    /** Sizing / border colour / shadow classes for the carousel frame. */
-    className?: string;
+    /** Frame aspect ratio (width / height); defaults to the first image's. */
+    aspect?: number;
 };
 
-const arrowBase =
-    "absolute top-1/2 z-10 flex -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white/85 backdrop-blur-md hover:border-white/70 hover:bg-black/60 hover:text-white";
+const EASE_OUT = "ease-[cubic-bezier(0.23,1,0.32,1)]";
 
-function Dots({
-    count,
-    active,
-    onSelect,
-    className,
-}: {
-    count: number;
-    active: number;
-    onSelect: (index: number) => void;
-    className: string;
-}) {
-    return (
-        <div className={className}>
-            {Array.from({ length: count }, (_, idx) => (
-                <button
-                    key={idx}
-                    type="button"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onSelect(idx);
-                    }}
-                    aria-label={`Go to image ${idx + 1}`}
-                    className={`h-[3px] rounded-full transition-all duration-300 ${
-                        idx === active
-                            ? "w-6 bg-white"
-                            : "w-3 bg-white/40 hover:bg-white/70"
-                    }`}
-                />
-            ))}
-        </div>
-    );
+const roundButton = `flex items-center justify-center rounded-full border border-white/30 bg-black/60 text-white transition-[transform,background-color,border-color] duration-150 ${EASE_OUT} active:scale-[0.94] [@media(hover:hover)]:hover:border-white/80 [@media(hover:hover)]:hover:bg-black/80`;
+
+/** Cover when the image matches the frame; contain when it would crop badly. */
+function fitFor(img: StaticImageData, frame: number) {
+    const ratio = img.width / img.height;
+    return Math.abs(ratio / frame - 1) <= 0.25
+        ? "object-cover object-top"
+        : "object-contain object-center";
 }
 
+const noopSubscribe = () => () => {};
+
 /**
- * Image carousel with a full-screen lightbox. Only the active image and its
- * two neighbours are mounted, so off-screen screenshots aren't fetched early.
+ * Screenshot gallery: a framed image with previous / next buttons, a row of
+ * thumbnails, swipe and arrow-key support, and a full-screen viewer. Only the
+ * active image and its neighbours are mounted in the frame.
  */
 export default function ProjectGallery({
     images,
+    captions,
     name,
     alt,
     sizes,
-    className = "",
+    aspect = images[0].width / images[0].height,
 }: ProjectGalleryProps) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
     const dialogRef = useRef<HTMLDivElement>(null);
+    const swipe = useRef<number | null>(null);
+
+    // The viewer is portaled to <body>; false on the server and during hydration.
+    const mounted = useSyncExternalStore(
+        noopSubscribe,
+        () => true,
+        () => false,
+    );
 
     useFocusTrap(lightboxOpen, dialogRef);
 
@@ -88,14 +80,14 @@ export default function ProjectGallery({
         [count],
     );
 
-    // Lock body scroll while the lightbox is open; Esc closes, arrows navigate.
+    // Lock body scroll while the viewer is open; Esc closes, arrows navigate.
     useEffect(() => {
         if (!lightboxOpen) return;
 
         const original = document.body.style.overflow;
         document.body.style.overflow = "hidden";
 
-        const onKey = (e: KeyboardEvent) => {
+        const onKey = (e: globalThis.KeyboardEvent) => {
             if (e.key === "Escape") setLightboxOpen(false);
             if (!hasMultiple) return;
             if (e.key === "ArrowLeft") goPrev();
@@ -110,185 +102,232 @@ export default function ProjectGallery({
         };
     }, [lightboxOpen, hasMultiple, goPrev, goNext]);
 
+    const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (!hasMultiple || lightboxOpen) return;
+        if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            goPrev();
+        }
+        if (e.key === "ArrowRight") {
+            e.preventDefault();
+            goNext();
+        }
+    };
+
+    // Swipe on touch / pen: a horizontal drag changes view and suppresses the click.
+    const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+        swipe.current = e.pointerType === "mouse" ? null : e.clientX;
+    };
+    const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+        const start = swipe.current;
+        swipe.current = null;
+        if (start === null || !hasMultiple) return;
+        const dx = e.clientX - start;
+        if (Math.abs(dx) <= 48) return;
+        if (dx < 0) goNext();
+        else goPrev();
+        const stop = (ev: Event) => ev.stopPropagation();
+        window.addEventListener("click", stop, { capture: true, once: true });
+        window.setTimeout(() => window.removeEventListener("click", stop, true), 0);
+    };
+
+    const viewer = (
+        <AnimatePresence>
+            {lightboxOpen && (
+                <m.div
+                    key={`${name}-viewer`}
+                    ref={dialogRef}
+                    tabIndex={-1}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`${name} enlarged view`}
+                    onClick={() => setLightboxOpen(false)}
+                    className="fixed inset-0 z-[100] bg-black/95 outline-none"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                >
+                    {/* The image gets its own box, clear of every control */}
+                    <m.div
+                        className="pointer-events-none absolute inset-x-3 bottom-20 top-20 sm:inset-x-24 sm:bottom-8"
+                        initial={{ scale: 0.98 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0.98 }}
+                        transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                    >
+                        {images.map((img, idx) =>
+                            isNear(idx) ? (
+                                <div
+                                    key={idx}
+                                    className={`absolute inset-0 transition-opacity duration-300 ${EASE_OUT} ${
+                                        idx === activeIndex ? "opacity-100" : "opacity-0"
+                                    }`}
+                                    aria-hidden={idx !== activeIndex}
+                                >
+                                    <Image
+                                        src={img}
+                                        alt={`${alt}: ${captions[idx]}, enlarged`}
+                                        fill
+                                        sizes="100vw"
+                                        className="object-contain"
+                                        placeholder="blur"
+                                    />
+                                </div>
+                            ) : null,
+                        )}
+                    </m.div>
+
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setLightboxOpen(false);
+                        }}
+                        aria-label="Close enlarged view"
+                        data-autofocus
+                        className={`${roundButton} absolute right-4 top-4 size-11`}
+                    >
+                        <FiX className="text-lg" />
+                    </button>
+
+                    {hasMultiple && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    goPrev();
+                                }}
+                                aria-label="Previous image"
+                                className={`${roundButton} absolute bottom-4 left-4 size-12 sm:bottom-auto sm:left-6 sm:top-1/2 sm:-translate-y-1/2`}
+                            >
+                                <FiChevronLeft className="text-xl" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    goNext();
+                                }}
+                                aria-label="Next image"
+                                className={`${roundButton} absolute bottom-4 right-4 size-12 sm:bottom-auto sm:right-6 sm:top-1/2 sm:-translate-y-1/2`}
+                            >
+                                <FiChevronRight className="text-xl" />
+                            </button>
+                        </>
+                    )}
+                </m.div>
+            )}
+        </AnimatePresence>
+    );
+
     return (
         <>
-            <div className={`relative overflow-hidden border ${className}`}>
-                {/* Clickable layer — opens the lightbox */}
-                <button
-                    type="button"
-                    onClick={() => setLightboxOpen(true)}
-                    aria-label={`Open ${name} image ${activeIndex + 1} in full view`}
-                    className="absolute inset-0 z-0 cursor-zoom-in"
+            <div className="w-full" onKeyDown={onKeyDown}>
+                <div
+                    className="relative w-full overflow-hidden rounded-lg border border-(--w-ink)/15 shadow-[0_24px_50px_-24px_rgb(0_0_0/0.45)]"
+                    style={{ aspectRatio: aspect, touchAction: "pan-y" }}
+                    onPointerDown={onPointerDown}
+                    onPointerUp={onPointerUp}
                 >
-                    <span className="sr-only">Enlarge image</span>
-                </button>
+                    {/* Clickable layer: opens the viewer */}
+                    <button
+                        type="button"
+                        onClick={() => setLightboxOpen(true)}
+                        aria-label={`Open ${name}: ${captions[activeIndex]} in full view`}
+                        className="absolute inset-0 z-0 cursor-zoom-in"
+                    />
 
-                <div className="pointer-events-none absolute inset-0">
-                    {images.map((img, idx) =>
-                        isNear(idx) ? (
-                            <div
-                                key={idx}
-                                className={`absolute inset-0 transition-opacity duration-500 ease-out ${
-                                    idx === activeIndex ? "opacity-100" : "opacity-0"
-                                }`}
-                                aria-hidden={idx !== activeIndex}
+                    <div className="pointer-events-none absolute inset-0">
+                        {images.map((img, idx) =>
+                            isNear(idx) ? (
+                                <div
+                                    key={idx}
+                                    className={`absolute inset-0 transition-[opacity,transform] duration-300 ${EASE_OUT} ${
+                                        idx === activeIndex
+                                            ? "scale-100 opacity-100"
+                                            : "scale-[1.015] opacity-0"
+                                    }`}
+                                    aria-hidden={idx !== activeIndex}
+                                >
+                                    <Image
+                                        src={img}
+                                        alt={`${alt}: ${captions[idx]}`}
+                                        fill
+                                        sizes={sizes}
+                                        className={fitFor(img, aspect)}
+                                        placeholder="blur"
+                                    />
+                                </div>
+                            ) : null,
+                        )}
+                    </div>
+
+                    {hasMultiple && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={goPrev}
+                                aria-label="Previous image"
+                                className={`${roundButton} absolute left-2 top-1/2 z-10 size-11 -translate-y-1/2 sm:left-3`}
                             >
-                                <Image
-                                    src={img}
-                                    alt={`${alt} — view ${idx + 1}`}
-                                    fill
-                                    sizes={sizes}
-                                    className="object-cover object-center"
-                                    placeholder="blur"
-                                />
-                            </div>
-                        ) : null,
+                                <FiChevronLeft className="text-xl" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={goNext}
+                                aria-label="Next image"
+                                className={`${roundButton} absolute right-2 top-1/2 z-10 size-11 -translate-y-1/2 sm:right-3`}
+                            >
+                                <FiChevronRight className="text-xl" />
+                            </button>
+                        </>
                     )}
+
+                    {/* Touch devices have no zoom cursor */}
+                    <span
+                        aria-hidden
+                        className="pointer-events-none absolute bottom-2 right-2 z-10 hidden size-8 items-center justify-center rounded-full bg-black/60 text-white [@media(hover:none)]:flex"
+                    >
+                        <FiMaximize2 />
+                    </span>
                 </div>
 
-                {/* Bottom gradient for indicator legibility */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" />
-
                 {hasMultiple && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                goPrev();
-                            }}
-                            aria-label="Previous image"
-                            className={`${arrowBase} left-3 size-10 transition-all sm:left-4`}
-                        >
-                            <FiChevronLeft className="text-base" />
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                goNext();
-                            }}
-                            aria-label="Next image"
-                            className={`${arrowBase} right-3 size-10 transition-all sm:right-4`}
-                        >
-                            <FiChevronRight className="text-base" />
-                        </button>
-
-                        <Dots
-                            count={count}
-                            active={activeIndex}
-                            onSelect={setActiveIndex}
-                            className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 pb-4"
-                        />
-                    </>
+                    <ul className="mt-3 flex justify-center gap-2.5">
+                        {images.map((img, idx) => {
+                            const on = idx === activeIndex;
+                            return (
+                                <li key={idx} className="min-w-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveIndex(idx)}
+                                        aria-label={`Show ${captions[idx]}`}
+                                        aria-current={on}
+                                        style={{ aspectRatio: aspect }}
+                                        className={`relative block h-[clamp(36px,7.4vh,64px)] max-w-full overflow-hidden rounded outline-2 outline-offset-2 transition-[opacity,outline-color,transform] duration-200 ${EASE_OUT} active:scale-[0.96] ${
+                                            on
+                                                ? "opacity-100 outline outline-current"
+                                                : "opacity-55 outline outline-transparent [@media(hover:hover)]:hover:opacity-100"
+                                        }`}
+                                    >
+                                        <Image
+                                            src={img}
+                                            alt=""
+                                            fill
+                                            sizes="160px"
+                                            className="object-cover object-top"
+                                        />
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 )}
             </div>
 
-            {/* Lightbox */}
-            <AnimatePresence>
-                {lightboxOpen && (
-                    <m.div
-                        key={`${name}-lightbox`}
-                        ref={dialogRef}
-                        tabIndex={-1}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={`${name} enlarged view`}
-                        onClick={() => setLightboxOpen(false)}
-                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 outline-none backdrop-blur-sm sm:p-8"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                    >
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setLightboxOpen(false);
-                            }}
-                            aria-label="Close enlarged view"
-                            data-autofocus
-                            className="absolute right-4 top-4 z-10 flex size-11 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white/85 backdrop-blur-md transition-colors hover:border-white/70 hover:bg-black/60 hover:text-white sm:right-6 sm:top-6"
-                        >
-                            <FiX className="text-lg" />
-                        </button>
-
-                        {hasMultiple && (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        goPrev();
-                                    }}
-                                    aria-label="Previous image"
-                                    className={`${arrowBase} left-3 size-11 transition-colors sm:left-6`}
-                                >
-                                    <FiChevronLeft className="text-lg" />
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        goNext();
-                                    }}
-                                    aria-label="Next image"
-                                    className={`${arrowBase} right-3 size-11 transition-colors sm:right-6`}
-                                >
-                                    <FiChevronRight className="text-lg" />
-                                </button>
-                            </>
-                        )}
-
-                        {/* Stop propagation so clicks on the image don't close */}
-                        <m.div
-                            onClick={(e) => e.stopPropagation()}
-                            className="relative max-h-[88svh] w-full max-w-[1400px]"
-                            initial={{ opacity: 0, scale: 0.97 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.97 }}
-                            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                        >
-                            <div className="relative aspect-[2600/1200] w-full overflow-hidden border border-white/15 shadow-[0_35px_120px_-30px_rgba(0,0,0,0.9)]">
-                                {images.map((img, idx) =>
-                                    isNear(idx) ? (
-                                        <div
-                                            key={idx}
-                                            className={`absolute inset-0 transition-opacity duration-500 ease-out ${
-                                                idx === activeIndex
-                                                    ? "opacity-100"
-                                                    : "opacity-0"
-                                            }`}
-                                            aria-hidden={idx !== activeIndex}
-                                        >
-                                            <Image
-                                                src={img}
-                                                alt={`${alt} — enlarged view ${idx + 1}`}
-                                                fill
-                                                sizes="100vw"
-                                                className="object-contain"
-                                                placeholder="blur"
-                                            />
-                                        </div>
-                                    ) : null,
-                                )}
-                            </div>
-
-                            {hasMultiple && (
-                                <Dots
-                                    count={count}
-                                    active={activeIndex}
-                                    onSelect={setActiveIndex}
-                                    className="mt-4 flex items-center justify-center gap-2"
-                                />
-                            )}
-                        </m.div>
-                    </m.div>
-                )}
-            </AnimatePresence>
+            {mounted && createPortal(viewer, document.body)}
         </>
     );
 }
