@@ -45,6 +45,10 @@ export type Project = {
     number: string;
     name: string;
     category: string;
+    /** How the band above the spread introduces it, without saying its name. */
+    teaser: { pitch: string; hook: string };
+    /** The hard problem in a few words, for the work intro. */
+    challenge: string;
     year: string;
     tagline: string;
     description: string;
@@ -70,6 +74,11 @@ export const projects: Project[] = [
         number: "01",
         name: "DevFlow",
         category: "REAL-TIME COLLABORATION",
+        challenge: "Keeping a whole team's board in sync.",
+        teaser: {
+            pitch: "a real-time collaboration platform",
+            hook: "Cards, cursors and drags move for the whole team, live.",
+        },
         year: "2026",
 
         tagline:
@@ -124,6 +133,11 @@ export const projects: Project[] = [
         number: "02",
         name: "Gizmo",
         category: "COMMERCE PLATFORM",
+        challenge: "Getting from browsing to a paid order.",
+        teaser: {
+            pitch: "an e-commerce platform",
+            hook: "From first browse to Stripe checkout, with its own admin console.",
+        },
         year: "2025",
 
         tagline:
@@ -179,6 +193,11 @@ export const projects: Project[] = [
         number: "03",
         name: "PostVault",
         category: "SOCIAL PUBLISHING",
+        challenge: "Keeping people signed in, safely.",
+        teaser: {
+            pitch: "a social publishing platform",
+            hook: "Write, discover and follow, on sessions built to stay secure.",
+        },
         year: "2025",
 
         tagline:
@@ -207,7 +226,7 @@ export const projects: Project[] = [
             "Protected routes and backend access control separate public discovery from authenticated actions.",
         ],
 
-        stack: ["React","TypeScript","Redux Toolkit","React Query","React Router","Tailwind CSS","REST APIs","JWT","Google OAuth","PostgreSQL","Drizzle ORM","Prisma","Cloudflare","Nodemailer"],
+        stack: ["React","TypeScript","Redux Toolkit","React Query","React Router","Tailwind CSS","REST APIs","JWT","Google OAuth","PostgreSQL","Drizzle ORM","Cloudflare","Nodemailer"],
 
         deployed: "Frontend on Vercel · Backend on Render",
 
@@ -235,6 +254,11 @@ export const projects: Project[] = [
         number: "04",
         name: "Axion",
         category: "FITNESS / PRODUCT EXPERIENCE",
+        challenge: "Making progress feel measurable.",
+        teaser: {
+            pitch: "a cinematic fitness experience",
+            hook: "Type, imagery and motion working as one hard-hitting brand.",
+        },
         year: "2025",
 
         tagline:
@@ -288,6 +312,11 @@ export const projects: Project[] = [
         number: "05",
         name: "Movielyzer",
         category: "AI / VIDEO DISCOVERY",
+        challenge: "Making AI video search click at a glance.",
+        teaser: {
+            pitch: "an AI video-search interface",
+            hook: "Designed so the whole idea clicks within seconds.",
+        },
         year: "2025",
 
         tagline:

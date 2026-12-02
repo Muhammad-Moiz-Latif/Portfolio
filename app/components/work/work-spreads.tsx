@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import type { Project } from "@/app/data/projects";
-import type { SpreadEnd } from "./world-spread";
+import NextBand from "./next-band";
 import WorldSpread from "./world-spread";
 
 /**
@@ -11,22 +12,24 @@ export default function WorkSpreads({
     last,
 }: {
     projects: Project[];
-    last?: SpreadEnd;
+    last?: ReactNode;
 }) {
     return (
         <div>
             {projects.map((project, i) => {
                 const next = projects[i + 1];
-                const end: SpreadEnd | undefined = next
-                    ? {
-                          href: `#project-${next.number}`,
-                          lead: "Up next",
-                          title: next.name,
-                          note: next.tagline,
-                          world: next.world,
-                          down: true,
-                      }
-                    : last;
+                const end = next ? (
+                    <NextBand
+                        href={`#project-${next.number}`}
+                        lead="Up next,"
+                        title={next.teaser.pitch}
+                        note={next.teaser.hook}
+                        world={next.world}
+                        down
+                    />
+                ) : (
+                    last
+                );
 
                 return (
                     <WorldSpread

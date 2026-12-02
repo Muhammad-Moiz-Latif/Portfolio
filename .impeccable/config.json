@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/globals.css"
+        ],
+        "createdAt": "2026-12-02T16:41:03.204Z",
+        "reason": "agent: .hero-hatch is a hard-stop drafting hatch clipped to the name inside the underneath lens, not a decorative colour gradient on text"
+      }
+    ]
+  }
+}

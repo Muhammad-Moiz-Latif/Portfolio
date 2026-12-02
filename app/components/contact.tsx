@@ -10,7 +10,7 @@ import {
 } from "react-icons/fi";
 import { FaXTwitter } from "react-icons/fa6";
 import type { IconType } from "react-icons";
-import { serif, mono } from "@/app/fonts";
+import { serif } from "@/app/fonts";
 import { MotionReveal, MotionStagger, MotionItem } from "./motion";
 import { useCallback, useRef, useState } from "react";
 import { useFocusTrap } from "./use-focus-trap";
@@ -76,52 +76,45 @@ export default function Contact() {
     return (
         <section
             id="contact"
-            className="relative flex min-h-dvh overflow-x-clip bg-ink text-paper"
+            className="relative flex min-h-dvh overflow-x-clip bg-ink text-paper lg:h-svh lg:min-h-[580px]"
         >
-            <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-6 py-6 lg:px-14 lg:py-8">
-                {/* MAIN */}
-                <div className="flex min-h-0 flex-1 flex-col justify-between gap-10 py-8 lg:gap-8 lg:py-6">
-                    {/* STATEMENT */}
-                    <MotionReveal className="flex flex-1 flex-col justify-center">
-<h2
-                            className={`${serif.className} text-[clamp(2.4rem,min(8vw,12vh),6rem)] leading-[0.84] tracking-[-0.035em]`}
+            <div className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col px-6 py-6 lg:px-14 lg:py-5">
+                {/* MAIN: statement on the left, ways to reach me on the right */}
+                <div className="grid min-h-0 flex-1 grid-cols-1 content-center gap-10 py-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-20 lg:py-2">
+                    <MotionReveal>
+                        <h2
+                            className={`${serif.className} text-[clamp(2.75rem,min(6.2vw,12vh),6rem)] leading-[0.88] tracking-[-0.03em]`}
                         >
                             Have something
                             <br />
                             worth <em className="text-accent">building?</em>
                         </h2>
-                    </MotionReveal>
 
-                    {/* BOTTOM GRID */}
-                    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-end lg:gap-20">
-                        {/* LEFT — message + CTA */}
-                        <MotionReveal delay={0.1}>
-                            <p className="max-w-[470px] text-[15px] leading-5 text-paper/60 lg:text-sm lg:leading-6">
-                                Open to full-time roles and to freelance or contract work. Whether it&apos;s a product that needs a developer, a problem worth solving, or simply a conversation about an idea, I&apos;d like to hear about it.
-                            </p>
+                        <p className="mt-5 max-w-[470px] text-sm leading-6 text-paper/70 tall:mt-8 tall:text-base tall:leading-7">
+                            Open to full-time roles and to freelance or contract work.
+                            Whether it&apos;s a product that needs a developer, a
+                            problem worth solving, or simply a conversation about an
+                            idea, I&apos;d like to hear about it.
+                        </p>
 
-                            <button
-                                type="button"
-                                onClick={() => setContactChoiceOpen(true)}
-                                className="group relative mt-7 flex h-12 w-full max-w-[340px] items-center justify-between overflow-hidden rounded-full border border-paper/30 pl-6 pr-[5px] text-xs font-medium uppercase tracking-[0.22em] transition-colors duration-500 hover:border-accent"
+                        <button
+                            type="button"
+                            onClick={() => setContactChoiceOpen(true)}
+                            className="group relative mt-6 flex h-12 w-full max-w-[340px] items-center justify-between overflow-hidden rounded-full border border-paper/30 pl-6 pr-[5px] text-xs font-medium uppercase tracking-[0.22em] transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] hover:border-accent tall:mt-9"
+                        >
+                            <span
+                                aria-hidden
+                                className="absolute inset-0 translate-y-full rounded-full bg-accent transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:translate-y-0"
+                            />
+                            <span className="relative z-10">Start a conversation</span>
+                            <span
+                                aria-hidden
+                                className="relative z-10 flex size-9 items-center justify-center rounded-full bg-accent text-paper transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:rotate-45 [@media(hover:hover)]:group-hover:bg-paper [@media(hover:hover)]:group-hover:text-accent"
                             >
-                                <span
-                                    aria-hidden
-                                    className="absolute inset-0 translate-y-full rounded-full bg-accent transition-transform duration-500 ease-out group-hover:translate-y-0"
-                                />
-
-                                <span className="relative z-10">
-                                    Start a conversation
-                                </span>
-
-                                <span
-                                    aria-hidden
-                                    className="relative z-10 flex size-9 items-center justify-center rounded-full bg-accent text-paper transition-all duration-500 group-hover:rotate-45 group-hover:bg-paper group-hover:text-accent"
-                                >
-                                    ↗
-                                </span>
-                            </button>
-                        </MotionReveal>
+                                <FiArrowUpRight />
+                            </span>
+                        </button>
+                    </MotionReveal>
 
                         {/* RIGHT — links */}
                         <MotionStagger className="border-t border-paper/15">
@@ -154,7 +147,7 @@ export default function Contact() {
                                                         ? "noopener noreferrer"
                                                         : undefined
                                                 }
-                                                className="group grid grid-cols-[28px_90px_1fr_auto] items-center gap-3 border-b border-paper/15 py-[clamp(0.4rem,1.2vh,0.8rem)] transition-colors duration-300 hover:text-accent"
+                                                className="group grid grid-cols-[28px_90px_1fr_auto] items-center gap-3 border-b border-paper/15 py-[clamp(0.55rem,1.75vh,1.1rem)] transition-colors duration-300 hover:text-accent"
                                             >
                                                 <Icon className="text-[15px] text-paper/60 transition-colors group-hover:text-accent" />
 
@@ -162,7 +155,7 @@ export default function Contact() {
                                                     {label}
                                                 </span>
 
-                                                <span className="hidden truncate text-xs text-paper/60 transition-colors group-hover:text-accent min-[400px]:block">
+                                                <span className="hidden truncate text-sm text-paper/70 transition-colors group-hover:text-accent min-[400px]:block">
                                                     {label === "Email" && copied ? "Copied to clipboard" : value}
                                                 </span>
 
@@ -173,21 +166,20 @@ export default function Contact() {
                                 },
                             )}
                         </MotionStagger>
-                    </div>
                 </div>
 
                 {/* FOOTER */}
                 <div className="shrink-0">
                     <p
                         aria-hidden
-                        className={`${serif.className} select-none overflow-hidden whitespace-nowrap pt-6 text-[clamp(4.5rem,17vw,15rem)] leading-[0.82] tracking-[-0.035em] text-paper/[0.07]`}
+                        className={`${serif.className} select-none overflow-hidden whitespace-nowrap pb-1 text-[clamp(4rem,min(16vw,25vh),15rem)] leading-[0.82] tracking-[-0.035em] text-paper/[0.07]`}
                     >
                         Moiz Latif<span className="text-accent/50">.</span>
                     </p>
 
-                    <div className="flex flex-col gap-4 border-t border-paper/15 pb-[env(safe-area-inset-bottom)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-4 border-t border-paper/15 pb-[env(safe-area-inset-bottom)] pt-3 sm:flex-row sm:items-center sm:justify-between">
                         <span className="text-sm text-paper/70">
-                            Full-stack developer · open to roles and freelance work
+                            Moiz Latif, full-stack developer
                         </span>
 
                         <LocalTime />
@@ -230,14 +222,9 @@ export default function Contact() {
                         >
                             <div className="flex items-start justify-between gap-6">
                                 <div>
-                                    <p
-                                        className={`${mono.className} text-xs uppercase tracking-[0.25em] text-accent`}
-                                    >
-                                        Let&apos;s talk
-                                    </p>
                                     <h3
                                         id="contact-choice-title"
-                                        className={`${serif.className} mt-3 text-3xl leading-none`}
+                                        className={`${serif.className} text-3xl leading-none`}
                                     >
                                         Choose a way to reach me.
                                     </h3>

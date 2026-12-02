@@ -20,7 +20,6 @@ export default function LocalTime() {
 
     return (
         <span className="inline-flex items-center gap-2 text-sm text-paper/70">
-            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
             Islamabad{time ? ` · ${time}` : ""}
         </span>
     );
